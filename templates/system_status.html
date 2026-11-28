@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>System Status | OSM AI</title>
+
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card: #ffffff;
+            --text: #172033;
+            --muted: #758198;
+            --border: #e5eaf2;
+            --primary: #5146e5;
+            --green: #159b68;
+            --red: #dc3545;
+            --orange: #d97706;
+            --shadow: 0 8px 28px rgba(25, 40, 75, .06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #151a2d;
+            color: #fff;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .brand span {
+            color: #a69bff;
+        }
+
+        .brand-subtitle {
+            color: #9da7bd;
+            font-size: 12px;
+            margin-bottom: 38px;
+        }
+
+        .nav-label {
+            color: #818ba4;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 24px 12px 12px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 13px 14px;
+            margin: 5px 0;
+            border-radius: 9px;
+            color: #cbd3e5;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background: #242b43;
+            color: #fff;
+        }
+
+        .nav-item.active {
+            background: #5146e5;
+            color: #fff;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 32px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            margin-bottom: 9px;
+        }
+
+        h1 {
+            font-size: clamp(25px, 3vw, 34px);
+            letter-spacing: -1px;
+            margin: 0 0 9px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .refresh-btn {
+            background: var(--primary);
+            color: white;
+            border: 0;
+            border-radius: 10px;
+            padding: 12px 18px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 5px 14px rgba(81, 70, 229, .2);
+        }
+
+        .refresh-btn:hover {
+            opacity: .9;
+        }
+
+        .refresh-btn:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #24204f, #5146e5);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .banner-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .banner-subtitle {
+            color: #d6d5ff;
+            font-size: 13px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.25);
+            padding: 11px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            display: inline-block;
+            border-radius: 50%;
+            background: #22c982;
+            box-shadow: 0 0 0 4px rgba(34,201,130,.13);
+        }
+
+        .dot.offline {
+            background: #ff6676;
+        }
+
+        .dot.degraded {
+            background: #ffbd4a;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 26px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+            overflow-wrap: anywhere;
+        }
+
+        .metric-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 30px 0 16px;
+        }
+
+        .section-heading h2 {
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 7px 0 0;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .panel-description {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 22px;
+        }
+
+        .coverage-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            font-size: 13px;
+            margin: 22px 0 11px;
+        }
+
+        .coverage-row strong {
+            font-size: 14px;
+        }
+
+        .progress {
+            height: 9px;
+            background: #edf0f7;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #5146e5, #8d7aff);
+            border-radius: inherit;
+            transition: width .5s ease;
+        }
+
+        .module-list {
+            display: grid;
+            gap: 0;
+        }
+
+        .module {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .module:last-child {
+            border-bottom: 0;
+        }
+
+        .module-name {
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .module-functions {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            border-radius: 30px;
+            padding: 6px 9px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: #e8f8ef;
+            color: #128354;
+        }
+
+        .pill.bad {
+            background: #fff0f1;
+            color: #c72f40;
+        }
+
+        .pill.warning {
+            background: #fff5df;
+            color: #a56500;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 20px;
+        }
+
+        .detail {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            min-width: 0;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        .database-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 28px;
+        }
+
+        .message {
+            display: none;
+            padding: 13px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .message.error {
+            display: block;
+            background: #fff0f1;
+            color: #b42332;
+        }
+
+        .loading {
+            opacity: .65;
+        }
+
+        @media (max-width: 1150px) {
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .two-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .metric-value {
+                font-size: 22px;
+            }
+
+            .banner {
+                padding: 20px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">OSM <span>AI</span></div>
+        <div class="brand-subtitle">Examination & Marking System</div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-item" href="/">⌂ &nbsp; Home</a>
+        <a class="nav-item" href="/dashboard">▦ &nbsp; Dashboard</a>
+        <a class="nav-item" href="/upload">⇧ &nbsp; Upload Answer Sheet</a>
+        <a class="nav-item" href="/evaluation">✧ &nbsp; AI Evaluation</a>
+        <a class="nav-item" href="/management">⚙ &nbsp; Management</a>
+
+        <div class="nav-label">MONITORING</div>
+
+        <a class="nav-item active" href="/api/system/status">◉ &nbsp; System Status</a>
+        <a class="nav-item" href="/health">♡ &nbsp; Health Monitor</a>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">SYSTEM MONITORING</div>
+                <h1>System Status</h1>
+                <p class="subtitle">
+                    Monitor your AI evaluation engine, database and application health.
+                </p>
+            </div>
+
+            <button class="refresh-btn" id="refreshBtn" type="button">
+                ↻ &nbsp; Refresh Status
+            </button>
+        </header>
+
+        <div class="message" id="errorMessage" role="alert"></div>
+
+        <section class="banner">
+            <div>
+                <div class="banner-title" id="applicationName">
+                    AI-Driven Examination & On-Screen Marking
+                </div>
+                <div class="banner-subtitle">
+                    Application monitoring overview
+                </div>
+            </div>
+
+            <div class="status-badge">
+                <span class="dot" id="mainDot"></span>
+                <span id="mainStatus">CHECKING</span>
+            </div>
+        </section>
+
+        <section class="grid">
+
+            <article class="card">
+                <div class="metric-label">AI MODULES AVAILABLE</div>
+                <div class="metric-value" id="moduleCount">—</div>
+                <div class="metric-note">Detected AI components</div>
+            </article>
+
+            <article class="card">
+                <div class="metric-label">AI MODULE COVERAGE</div>
+                <div class="metric-value" id="coverageValue">—</div>
+                <div class="metric-note">Availability, not evaluation accuracy</div>
+            </article>
+
+            <article class="card">
+                <div class="metric-label">DATABASE STATUS</div>
+                <div class="metric-value" id="databaseValue">—</div>
+                <div class="metric-note" id="databaseNote">Checking connection</div>
+            </article>
+
+            <article class="card">
+                <div class="metric-label">APPLICATION VERSION</div>
+                <div class="metric-value" id="versionValue">—</div>
+                <div class="metric-note" id="environmentNote">Environment: —</div>
+            </article>
+
+        </section>
+
+        <div class="section-heading">
+            <div>
+                <h2>AI Engine Overview</h2>
+                <p>Module availability and registered capabilities.</p>
+            </div>
+        </div>
+
+        <section class="two-columns">
+
+            <article class="card">
+                <div class="panel-title">AI Engine</div>
+                <div class="panel-description" id="engineName">
+                    Hybrid AI-assisted evaluation
+                </div>
+
+                <div class="coverage-row">
+                    <span>Module availability</span>
+                    <strong id="coverageLabel">—</strong>
+                </div>
+
+                <div
+                    class="progress"
+                    role="progressbar"
+                    aria-label="AI module availability"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    id="coverageProgress"
+                >
+                    <div class="progress-fill" id="coverageBar"></div>
+                </div>
+
+                <div class="database-status">
+                    <span class="dot" id="aiDot"></span>
+                    <span id="aiStatus">Checking AI engine...</span>
+                </div>
+
+                <div class="details">
+                    <div class="detail">
+                        <div class="detail-label">Python Version</div>
+                        <div class="detail-value" id="pythonVersion">—</div>
+                    </div>
+
+                    <div class="detail">
+                        <div class="detail-label">Platform</div>
+                        <div class="detail-value" id="platformValue">—</div>
+                    </div>
+
+                    <div class="detail">
+                        <div class="detail-label">Environment</div>
+                        <div class="detail-value" id="environmentValue">—</div>
+                    </div>
+
+                    <div class="detail">
+                        <div class="detail-label">Last Updated</div>
+                        <div class="detail-value" id="timestampValue">—</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="panel-title">Database Health</div>
+                <div class="panel-description">
+                    Database connection and storage information.
+                </div>
+
+                <div class="database-status">
+                    <span class="dot" id="dbDot"></span>
+                    <span id="dbStatus">Checking database...</span>
+                </div>
+
+                <div class="details">
+                    <div class="detail">
+                        <div class="detail-label">Database Type</div>
+                        <div class="detail-value" id="dbType">—</div>
+                    </div>
+
+                    <div class="detail">
+                        <div class="detail-label">Storage Size</div>
+                        <div class="detail-value" id="dbSize">—</div>
+                    </div>
+
+                    <div class="detail">
+                        <div class="detail-label">Tables Detected</div>
+                        <div class="detail-value" id="tableCount">—</div>
+                    </div>
+
+                    <div class="detail">
+                        <div class="detail-label">Database File</div>
+                        <div class="detail-value" id="dbPath">—</div>
+                    </div>
+                </div>
+
+                <div class="coverage-row">
+                    <span>Database tables</span>
+                    <strong id="tablesLabel">—</strong>
+                </div>
+            </article>
+
+        </section>
+
+        <div class="section-heading">
+            <div>
+                <h2>AI Module Diagnostics</h2>
+                <p>Each module's import status and available functions.</p>
+            </div>
+        </div>
+
+        <section class="card">
+            <div class="module-list" id="moduleList">
+                <div class="module">
+                    <div class="module-name">Loading modules...</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="footer">
+            OSM AI Monitoring Dashboard · <span id="footerVersion">v—</span>
+            · <span id="footerTimestamp">Waiting for status...</span>
+        </div>
+
+    </main>
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+
+    const API_URL = "/api/system/status";
+
+    function setText(id, value) {
+        const element = $(id);
+        if (element) {
+            element.textContent =
+                value === null || value === undefined || value === ""
+                    ? "—"
+                    : String(value);
+        }
+    }
+
+    function formatBytes(bytes) {
+        const value = Number(bytes);
+
+        if (!Number.isFinite(value) || value <= 0) {
+            return "—";
+        }
+
+        const units = ["B", "KB", "MB", "GB"];
+        let size = value;
+        let index = 0;
+
+        while (size >= 1024 && index < units.length - 1) {
+            size /= 1024;
+            index++;
+        }
+
+        return `${size.toFixed(index === 0 ? 0 : 2)} ${units[index]}`;
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return String(value);
+        }
+
+        return date.toLocaleString();
+    }
+
+    function setDot(id, status) {
+        const element = $(id);
+        if (!element) return;
+
+        element.className = "dot";
+
+        if (status === "offline" || status === "unhealthy" || status === "error") {
+            element.classList.add("offline");
+        } else if (status === "degraded" || status === "partial" || status === "warning") {
+            element.classList.add("degraded");
+        }
+    }
+
+    function setPill(status) {
+        const normalized = String(status || "").toLowerCase();
+
+        if (["ready", "healthy", "online", "available", "ok"].includes(normalized)) {
+            return '<span class="pill">● Available</span>';
+        }
+
+        if (["partial", "degraded", "warning"].includes(normalized)) {
+            return '<span class="pill warning">● Partial</span>';
+        }
+
+        return '<span class="pill bad">● Unavailable</span>';
+    }
+
+    // All dynamic strings inserted into HTML are escaped.
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    function renderModules(modules) {
+        const container = $("moduleList");
+        container.replaceChildren();
+
+        const entries = Object.entries(modules || {});
+
+        if (entries.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "module";
+
+            const message = document.createElement("div");
+            message.className = "module-name";
+            message.textContent = "No module information is available.";
+
+            empty.appendChild(message);
+            container.appendChild(empty);
+            return;
+        }
+
+        entries.forEach(([name, info]) => {
+            const row = document.createElement("div");
+            row.className = "module";
+
+            const details = document.createElement("div");
+            details.style.minWidth = "0";
+
+            const title = document.createElement("div");
+            title.className = "module-name";
+            title.textContent = name.replaceAll("_", " ");
+
+            const functions = document.createElement("div");
+            functions.className = "module-functions";
+
+            const attributes = Array.isArray(info.attributes)
+                ? info.attributes
+                : [];
+
+            functions.textContent = attributes.length
+                ? attributes.join(" · ")
+                : "No specific functions listed";
+
+            details.appendChild(title);
+            details.appendChild(functions);
+
+            const status = document.createElement("div");
+            status.innerHTML = setPill(
+                info.available ? "available" : "unavailable"
+            );
+
+            row.appendChild(details);
+            row.appendChild(status);
+
+            container.appendChild(row);
+        });
+    }
+
+    function showError(message) {
+        const box = $("errorMessage");
+        box.textContent = message;
+        box.className = "message error";
+    }
+
+    function clearError() {
+        const box = $("errorMessage");
+        box.textContent = "";
+        box.className = "message";
+    }
+
+    async function loadStatus() {
+        const button = $("refreshBtn");
+        button.disabled = true;
+        button.textContent = "↻  Refreshing...";
+        document.body.classList.add("loading");
+        clearError();
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server returned HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!data || typeof data !== "object") {
+                throw new Error("Invalid status response.");
+            }
+
+            const ai = data.ai || {};
+            const database = data.database || {};
+            const modules = ai.modules || {};
+
+            const available = Number(ai.available_modules || 0);
+            const total = Number(ai.total_modules || 0);
+            const coverage = Math.max(
+                0,
+                Math.min(100, Number(ai.coverage || 0))
+            );
+
+            const status = String(data.status || "unknown").toLowerCase();
+
+            setText("applicationName", data.application);
+            setText("mainStatus", status.toUpperCase());
+            setDot("mainDot", status);
+
+            setText("moduleCount", `${available} / ${total}`);
+            setText("coverageValue", `${coverage.toFixed(1)}%`);
+            setText("coverageLabel", `${coverage.toFixed(1)}%`);
+
+            $("coverageBar").style.width = `${coverage}%`;
+            $("coverageProgress").setAttribute(
+                "aria-valuenow",
+                String(coverage)
+            );
+
+            const dbStatus = String(
+                database.status ||
+                (database.success ? "healthy" : "unknown")
+            ).toLowerCase();
+
+            setText("databaseValue", dbStatus.toUpperCase());
+            setText("databaseNote", database.database || "Database monitoring");
+            setText("dbStatus", dbStatus.toUpperCase());
+            setDot("dbDot", dbStatus);
+
+            const aiStatus = String(ai.status || "unknown").toLowerCase();
+            setText("aiStatus", aiStatus.toUpperCase());
+            setDot("aiDot", aiStatus);
+
+            setText("engineName", ai.engine);
+            setText("versionValue", data.version);
+            setText("footerVersion", `v${data.version || "—"}`);
+            setText("environmentNote", `Environment: ${data.environment || "—"}`);
+
+            setText("pythonVersion", data.python);
+            setText("platformValue", data.platform);
+            setText("environmentValue", data.environment);
+            setText("timestampValue", formatDate(data.timestamp));
+
+            setText("dbType", database.database || "SQLite");
+            setText("dbSize", formatBytes(database.size_bytes));
+
+            const tables = Array.isArray(database.tables)
+                ? database.tables
+                : [];
+
+            setText("tableCount", tables.length);
+            setText(
+                "tablesLabel",
+                tables.length ? tables.join(", ") : "No table details available"
+            );
+
+            setText("dbPath", database.path || "Not provided");
+            renderModules(modules);
+
+            setText("footerTimestamp", `Updated ${formatDate(data.timestamp)}`);
+
+        } catch (error) {
+            console.error("System status error:", error);
+
+            showError(
+                `Could not refresh system status: ${error.message}. ` +
+                "Check that the Flask server is running."
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "↻  Refresh Status";
+            document.body.classList.remove("loading");
+        }
+    }
+
+    $("refreshBtn").addEventListener("click", loadStatus);
+
+    loadStatus();
+
+    // Refresh automatically every 30 seconds.
+    window.setInterval(loadStatus, 30000);
+})();
+</script>
+</body>
+</html>

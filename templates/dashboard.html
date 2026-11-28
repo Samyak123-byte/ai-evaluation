@@ -2,15 +2,10 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>
-        ExamAI | Evaluation Workspace
-    </title>
+    <title>ExamAI | Intelligence Dashboard</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
@@ -18,105 +13,657 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
+    <style>
+        /* =========================================================
+           DASHBOARD ENHANCEMENTS
+        ========================================================= */
+
+        .dashboard-hero {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+            padding: 28px;
+            border-radius: 22px;
+            background:
+                radial-gradient(circle at 85% 15%, rgba(124, 58, 237, .28), transparent 30%),
+                radial-gradient(circle at 15% 100%, rgba(37, 99, 235, .20), transparent 35%),
+                linear-gradient(135deg, #111827, #172554 55%, #1e1b4b);
+            color: #fff;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, .18);
+        }
+
+        .dashboard-hero::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            right: -70px;
+            top: -80px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 30px rgba(255,255,255,.025),
+                0 0 0 60px rgba(255,255,255,.02);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.12);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            margin-bottom: 12px;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 30px;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: -.03em;
+        }
+
+        .hero-description {
+            max-width: 700px;
+            margin: 10px 0 0;
+            color: rgba(255,255,255,.72);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .hero-btn.primary {
+            color: #111827;
+            background: #fff;
+        }
+
+        .hero-btn.secondary {
+            color: #fff;
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.14);
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* =========================================================
+           STAT GRID
+        ========================================================= */
+
+        .dashboard-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .dashboard-stat {
+            position: relative;
+            overflow: hidden;
+            padding: 20px;
+            border-radius: 18px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 8px 28px rgba(15,23,42,.06);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .dashboard-stat:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 35px rgba(15,23,42,.10);
+        }
+
+        .dashboard-stat::after {
+            content: "";
+            position: absolute;
+            right: -35px;
+            bottom: -45px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(99,102,241,.05);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .stat-icon-new {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .stat-icon-new.purple {
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        .stat-icon-new.blue {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .stat-icon-new.green {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .stat-icon-new.orange {
+            background: #ffedd5;
+            color: #ea580c;
+        }
+
+        .stat-label {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            display: block;
+            color: #0f172a;
+            font-size: 28px;
+            line-height: 1;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .stat-description {
+            display: block;
+            margin-top: 8px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .stat-mini {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        /* =========================================================
+           SECTION HEADER
+        ========================================================= */
+
+        .dashboard-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin: 28px 0 14px;
+        }
+
+        .dashboard-section-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #0f172a;
+        }
+
+        .dashboard-section-header p {
+            margin: 4px 0 0;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .section-label {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .12em;
+            color: #7c3aed;
+        }
+
+        /* =========================================================
+           QUICK ACTIONS
+        ========================================================= */
+
+        .dashboard-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .dashboard-action {
+            position: relative;
+            padding: 19px;
+            min-height: 145px;
+            border-radius: 17px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 7px 24px rgba(15,23,42,.05);
+            transition: .22s ease;
+        }
+
+        .dashboard-action:hover {
+            transform: translateY(-4px);
+            border-color: #c4b5fd;
+            box-shadow: 0 16px 32px rgba(79,70,229,.11);
+        }
+
+        .action-icon {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 15px;
+            border-radius: 11px;
+            background: #f5f3ff;
+            color: #7c3aed;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .dashboard-action h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #111827;
+        }
+
+        .dashboard-action p {
+            margin: 7px 0 0;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .action-arrow {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        /* =========================================================
+           INTELLIGENCE PANEL
+        ========================================================= */
+
+        .intelligence-layout {
+            display: grid;
+            grid-template-columns: 1.35fr .65fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .dashboard-panel {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 19px;
+            padding: 21px;
+            box-shadow: 0 8px 28px rgba(15,23,42,.05);
+        }
+
+        .panel-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title-row h2 {
+            margin: 0;
+            font-size: 17px;
+            color: #111827;
+        }
+
+        .panel-title-row p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .health-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: #ecfdf5;
+            color: #047857;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .health-badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .ai-overview {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 17px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f7ff, #f5f3ff);
+            border: 1px solid #ede9fe;
+            margin-bottom: 16px;
+        }
+
+        .ai-ring {
+            width: 74px;
+            height: 74px;
+            flex: 0 0 74px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at center, #fff 54%, transparent 55%),
+                conic-gradient(#7c3aed var(--coverage, 0%), #e9d5ff 0);
+            box-shadow: inset 0 0 0 1px #ddd6fe;
+        }
+
+        .ai-ring strong {
+            font-size: 15px;
+            color: #5b21b6;
+        }
+
+        .ai-overview h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #111827;
+        }
+
+        .ai-overview p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .module-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #eef2f7;
+        }
+
+        .module-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .module-status {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 4px 7px;
+            border-radius: 999px;
+        }
+
+        .module-ready {
+            color: #047857;
+            background: #dcfce7;
+        }
+
+        .module-offline {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        /* =========================================================
+           WORKFLOW PANEL
+        ========================================================= */
+
+        .workflow-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .workflow-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .workflow-number {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 28px;
+            border-radius: 9px;
+            background: #ede9fe;
+            color: #6d28d9;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .workflow-item strong {
+            display: block;
+            color: #334155;
+            font-size: 11px;
+        }
+
+        .workflow-item span {
+            display: block;
+            margin-top: 2px;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        /* =========================================================
+           BOTTOM INFO
+        ========================================================= */
+
+        .dashboard-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+            margin-bottom: 25px;
+        }
+
+        .info-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            border-radius: 17px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 44px;
+            border-radius: 13px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-weight: 800;
+        }
+
+        .info-card h3 {
+            margin: 0;
+            color: #111827;
+            font-size: 13px;
+        }
+
+        .info-card p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .last-updated {
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media (max-width: 1150px) {
+            .dashboard-stats-grid,
+            .dashboard-actions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .intelligence-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .dashboard-hero {
+                padding: 22px;
+            }
+
+            .hero-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-title {
+                font-size: 24px;
+            }
+
+            .dashboard-stats-grid,
+            .dashboard-actions-grid,
+            .dashboard-bottom {
+                grid-template-columns: 1fr;
+            }
+
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+
 </head>
 
 <body class="app-body">
 
-
 <div class="app-layout">
 
-
-    <!-- SIDEBAR -->
+    <!-- =========================================================
+         SIDEBAR
+    ========================================================== -->
 
     <aside class="sidebar">
 
         <div class="sidebar-brand">
 
-            <div class="brand-icon">
-                ✦
-            </div>
+            <div class="brand-icon">✦</div>
 
             <div>
-
-                <strong>
-                    ExamAI
-                </strong>
-
-                <small>
-                    OSM Platform
-                </small>
-
+                <strong>ExamAI</strong>
+                <small>OSM Platform</small>
             </div>
 
         </div>
 
+        <div class="menu-label">WORKSPACE</div>
 
-        <div class="menu-label">
-            WORKSPACE
-        </div>
-
-
-        <a class="sidebar-link active"
-           href="/dashboard">
-
+        <a class="sidebar-link active" href="/dashboard">
             <span>▦</span>
-
             Dashboard
-
         </a>
 
-
-        <a class="sidebar-link"
-           href="/upload">
-
+        <a class="sidebar-link" href="/upload">
             <span>↑</span>
-
             Upload Scripts
-
         </a>
 
+        <a class="sidebar-link" href="/evaluation">
+            <span>✦</span>
+            AI Evaluation
+        </a>
+
+        <div class="menu-label">MANAGEMENT</div>
+
+        <a class="sidebar-link" href="/management">
+            <span>▤</span>
+            Management
+        </a>
+
+        <a class="sidebar-link" href="/results/STU-001">
+            <span>◫</span>
+            Results
+        </a>
 
         <a class="sidebar-link"
-           href="/evaluation">
-
-            <span>✦</span>
-
-            AI Evaluation
-
-        </a>
-
-
-        <div class="menu-label">
-            MANAGEMENT
-        </div>
-
-
-        <a class="sidebar-link">
-
-            <span>▤</span>
-
-            Examinations
-
-        </a>
-
-
-        <a class="sidebar-link">
-
-            <span>◫</span>
-
-            Analytics
-
-        </a>
-
-
-        <a class="sidebar-link">
-
+           href="/api/system/status"
+           target="_blank">
             <span>⚙</span>
-
-            Settings
-
+            System Status
         </a>
-
 
         <div class="sidebar-bottom">
 
@@ -125,15 +672,8 @@
                 <span class="status-dot"></span>
 
                 <div>
-
-                    <strong>
-                        AI Engine
-                    </strong>
-
-                    <small>
-                        Online
-                    </small>
-
+                    <strong>AI Engine</strong>
+                    <small id="aiStatusText">Checking...</small>
                 </div>
 
             </div>
@@ -143,42 +683,31 @@
     </aside>
 
 
-    <!-- MAIN -->
+    <!-- =========================================================
+         MAIN CONTENT
+    ========================================================== -->
 
     <main class="main-content">
 
+        <!-- TOPBAR -->
 
         <header class="topbar">
 
             <div>
-
-                <h1>
-                    Evaluation Dashboard
-                </h1>
+                <h1>Examination Dashboard</h1>
 
                 <p>
-                    AI-powered examination evaluation workspace
+                    AI-powered examination and on-screen marking workspace
                 </p>
-
             </div>
-
 
             <div class="examiner">
 
-                <div class="avatar">
-                    EX
-                </div>
+                <div class="avatar">EX</div>
 
                 <div>
-
-                    <strong>
-                        Examiner
-                    </strong>
-
-                    <small>
-                        Administrator
-                    </small>
-
+                    <strong>Examiner</strong>
+                    <small>Administrator</small>
                 </div>
 
             </div>
@@ -186,281 +715,617 @@
         </header>
 
 
-        <!-- STAT CARDS -->
+        <!-- =====================================================
+             HERO
+        ====================================================== -->
 
-        <section class="stats-grid">
+        <section class="dashboard-hero">
 
-
-            <div class="stat-card">
-
-                <div class="stat-icon purple">
-                    ◫
-                </div>
+            <div class="hero-content">
 
                 <div>
 
-                    <span>
-                        Answer Scripts
-                    </span>
+                    <div class="hero-kicker">
+                        ✦ AI-POWERED OSM PLATFORM
+                    </div>
 
-                    <strong>
-                        124
-                    </strong>
-
-                    <small class="positive">
-                        ↑ 12% this week
-                    </small>
-
-                </div>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon blue">
-                    ✓
-                </div>
-
-                <div>
-
-                    <span>
-                        Evaluated
-                    </span>
-
-                    <strong>
-                        87
-                    </strong>
-
-                    <small class="positive">
-                        ↑ 18 today
-                    </small>
-
-                </div>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon green">
-                    %
-                </div>
-
-                <div>
-
-                    <span>
-                        Avg. Score
-                    </span>
-
-                    <strong>
-                        76.4%
-                    </strong>
-
-                    <small>
-                        Across evaluations
-                    </small>
-
-                </div>
-
-            </div>
-
-
-            <div class="stat-card">
-
-                <div class="stat-icon orange">
-                    !
-                </div>
-
-                <div>
-
-                    <span>
-                        Review Required
-                    </span>
-
-                    <strong>
-                        09
-                    </strong>
-
-                    <small class="warning">
-                        Needs attention
-                    </small>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- EVALUATION PANEL -->
-
-        <section class="evaluation-panel">
-
-
-            <div class="panel-header">
-
-                <div>
-
-                    <span class="eyebrow">
-                        AI EVALUATION
-                    </span>
-
-                    <h2>
-                        Evaluate Student Answer
+                    <h2 class="hero-title">
+                        Examination Intelligence Center
                     </h2>
 
-                    <p>
-                        Compare the student's response with
-                        the expected answer using AI.
+                    <p class="hero-description">
+                        Monitor examinations, evaluate answers using AI,
+                        process answer scripts and track the complete
+                        on-screen marking workflow from one workspace.
                     </p>
 
                 </div>
 
+                <div class="hero-actions">
 
-                <div class="ai-badge">
+                    <a href="/evaluation"
+                       class="hero-btn primary">
+                        ✦ Evaluate Answer
+                    </a>
 
-                    <span class="status-dot"></span>
-
-                    AI Ready
-
-                </div>
-
-            </div>
-
-
-            <div class="form-grid">
-
-
-                <div class="full">
-
-                    <label>
-                        Question
-                    </label>
-
-                    <textarea
-                        id="question"
-                        placeholder="Enter examination question..."
-                    ></textarea>
+                    <a href="/upload"
+                       class="hero-btn secondary">
+                        ↑ Upload Script
+                    </a>
 
                 </div>
-
-
-                <div>
-
-                    <label>
-                        Expected Answer
-                    </label>
-
-                    <textarea
-                        id="expected"
-                        placeholder="Enter model / reference answer..."
-                    ></textarea>
-
-                </div>
-
-
-                <div>
-
-                    <label>
-                        Student Answer
-                    </label>
-
-                    <textarea
-                        id="student"
-                        placeholder="Enter student's answer..."
-                    ></textarea>
-
-                </div>
-
-
-                <div>
-
-                    <label>
-                        Maximum Marks
-                    </label>
-
-                    <input
-                        id="marks"
-                        type="number"
-                        value="5"
-                        min="1"
-                        max="100"
-                    >
-
-                </div>
-
-
-                <div>
-
-                    <label>
-                        Student ID
-                    </label>
-
-                    <input
-                        id="studentId"
-                        value="STU-001"
-                    >
-
-                </div>
-
-
-            </div>
-
-
-            <div class="evaluate-action">
-
-                <button
-                    class="evaluate-btn"
-                    onclick="evaluateAnswer()"
-                >
-
-                    ✦ Evaluate with AI
-
-                </button>
 
             </div>
 
         </section>
 
 
-        <!-- RESULT -->
+        <!-- =====================================================
+             STATUS
+        ====================================================== -->
 
-        <section
-            class="result-panel"
-            id="resultPanel"
-        >
+        <div id="dashboardStatus"
+             class="dashboard-status">
 
-            <div class="result-placeholder">
+            Loading dashboard intelligence...
 
-                <div class="placeholder-icon">
-                    ✦
-                </div>
+        </div>
 
-                <h3>
-                    AI Evaluation Result
-                </h3>
+
+        <!-- =====================================================
+             PRIMARY STATISTICS
+        ====================================================== -->
+
+        <div class="dashboard-section-header">
+
+            <div>
+                <span class="section-label">LIVE OVERVIEW</span>
+
+                <h2>Examination Activity</h2>
 
                 <p>
-                    Submit an answer to see semantic
-                    analysis, concept coverage and
-                    automatic marks.
+                    Real-time statistics from the OSM platform.
                 </p>
+            </div>
+
+            <span class="last-updated"
+                  id="lastUpdated">
+                Updating...
+            </span>
+
+        </div>
+
+
+        <section class="dashboard-stats-grid">
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new purple">👨‍🎓</div>
+                    <span class="stat-mini">USERS</span>
+                </div>
+
+                <span class="stat-label">Registered Students</span>
+
+                <strong class="stat-value"
+                        id="studentsCount">
+                    0
+                </strong>
+
+                <span class="stat-description">
+                    Students registered in the system
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new blue">📚</div>
+                    <span class="stat-mini">EXAMS</span>
+                </div>
+
+                <span class="stat-label">Examinations</span>
+
+                <strong class="stat-value"
+                        id="examsCount">
+                    0
+                </strong>
+
+                <span class="stat-description">
+                    Active and completed examinations
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new green">✓</div>
+                    <span class="stat-mini">AI</span>
+                </div>
+
+                <span class="stat-label">AI Evaluations</span>
+
+                <strong class="stat-value"
+                        id="evaluationsCount">
+                    0
+                </strong>
+
+                <span class="stat-description">
+                    Answers processed by evaluation engine
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new orange">!</div>
+                    <span class="stat-mini">REVIEW</span>
+                </div>
+
+                <span class="stat-label">Review Required</span>
+
+                <strong class="stat-value"
+                        id="anomaliesCount">
+                    0
+                </strong>
+
+                <span class="stat-description">
+                    AI-detected unusual evaluations
+                </span>
 
             </div>
 
         </section>
 
+
+        <!-- =====================================================
+             SECONDARY STATISTICS
+        ====================================================== -->
+
+        <section class="dashboard-stats-grid">
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new blue">↑</div>
+                    <span class="stat-mini">OCR</span>
+                </div>
+
+                <span class="stat-label">Answer Scripts</span>
+
+                <strong class="stat-value"
+                        id="submissionsCount">
+                    0
+                </strong>
+
+                <span class="stat-description">
+                    Uploaded examination scripts
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new purple">◈</div>
+                    <span class="stat-mini">BANK</span>
+                </div>
+
+                <span class="stat-label">Question Bank</span>
+
+                <strong class="stat-value"
+                        id="questionsCount">
+                    0
+                </strong>
+
+                <span class="stat-description">
+                    Questions available for examinations
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new green">%</div>
+                    <span class="stat-mini">SCORE</span>
+                </div>
+
+                <span class="stat-label">Average Marks</span>
+
+                <strong class="stat-value"
+                        id="averageMarks">
+                    0
+                </strong>
+
+                <span class="stat-description">
+                    Average marks across evaluations
+                </span>
+
+            </div>
+
+
+            <div class="dashboard-stat">
+
+                <div class="stat-top">
+                    <div class="stat-icon-new purple">AI</div>
+                    <span class="stat-mini">ENGINE</span>
+                </div>
+
+                <span class="stat-label">AI Coverage</span>
+
+                <strong class="stat-value"
+                        id="aiCoverage">
+                    0%
+                </strong>
+
+                <span class="stat-description"
+                      id="aiEngineLabel">
+                    Checking AI modules
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             QUICK ACTIONS
+        ====================================================== -->
+
+        <div class="dashboard-section-header">
+
+            <div>
+                <span class="section-label">WORKFLOW</span>
+
+                <h2>Quick Actions</h2>
+
+                <p>
+                    Start the next examination workflow instantly.
+                </p>
+            </div>
+
+        </div>
+
+
+        <section class="dashboard-actions-grid">
+
+            <a href="/upload"
+               class="dashboard-action">
+
+                <span class="action-arrow">↗</span>
+
+                <div class="action-icon">↑</div>
+
+                <h3>Upload Answer Script</h3>
+
+                <p>
+                    Upload PDF or image answer sheets
+                    for OCR processing.
+                </p>
+
+            </a>
+
+
+            <a href="/evaluation"
+               class="dashboard-action">
+
+                <span class="action-arrow">↗</span>
+
+                <div class="action-icon">✦</div>
+
+                <h3>AI Evaluate Answer</h3>
+
+                <p>
+                    Analyze semantic similarity,
+                    keywords and concepts.
+                </p>
+
+            </a>
+
+
+            <a href="/management"
+               class="dashboard-action">
+
+                <span class="action-arrow">↗</span>
+
+                <div class="action-icon">⚙</div>
+
+                <h3>Manage Examination</h3>
+
+                <p>
+                    Manage students, exams,
+                    questions and submissions.
+                </p>
+
+            </a>
+
+
+            <a href="/results/STU-001"
+               class="dashboard-action">
+
+                <span class="action-arrow">↗</span>
+
+                <div class="action-icon">◫</div>
+
+                <h3>View Results</h3>
+
+                <p>
+                    View marks, feedback and
+                    evaluation history.
+                </p>
+
+            </a>
+
+        </section>
+
+
+        <!-- =====================================================
+             AI INTELLIGENCE
+        ====================================================== -->
+
+        <section class="intelligence-layout">
+
+            <!-- AI PANEL -->
+
+            <div class="dashboard-panel">
+
+                <div class="panel-title-row">
+
+                    <div>
+
+                        <span class="section-label">
+                            SYSTEM INTELLIGENCE
+                        </span>
+
+                        <h2>AI Evaluation Engine</h2>
+
+                        <p>
+                            Live availability of the intelligent
+                            examination processing modules.
+                        </p>
+
+                    </div>
+
+                    <div id="systemHealthBadge"
+                         class="health-badge">
+                        Checking...
+                    </div>
+
+                </div>
+
+
+                <div class="ai-overview">
+
+                    <div class="ai-ring"
+                         id="aiRing">
+
+                        <strong id="aiRingValue">
+                            0%
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <h3 id="aiBadgeText">
+                            AI Engine Checking
+                        </h3>
+
+                        <p id="aiEngineDescription">
+                            Checking availability of all
+                            examination intelligence modules.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="module-grid">
+
+                    <div class="module-item">
+
+                        <span class="module-name">
+                            Answer Evaluator
+                        </span>
+
+                        <span id="moduleAnswerEvaluator"
+                              class="module-status">
+                            --
+                        </span>
+
+                    </div>
+
+
+                    <div class="module-item">
+
+                        <span class="module-name">
+                            Similarity Engine
+                        </span>
+
+                        <span id="moduleSimilarity"
+                              class="module-status">
+                            --
+                        </span>
+
+                    </div>
+
+
+                    <div class="module-item">
+
+                        <span class="module-name">
+                            Marks Engine
+                        </span>
+
+                        <span id="moduleMarks"
+                              class="module-status">
+                            --
+                        </span>
+
+                    </div>
+
+
+                    <div class="module-item">
+
+                        <span class="module-name">
+                            OCR Engine
+                        </span>
+
+                        <span id="moduleOCR"
+                              class="module-status">
+                            --
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- WORKFLOW PANEL -->
+
+            <div class="dashboard-panel">
+
+                <div class="panel-title-row">
+
+                    <div>
+
+                        <span class="section-label">
+                            OSM WORKFLOW
+                        </span>
+
+                        <h2>How It Works</h2>
+
+                        <p>
+                            End-to-end examination workflow.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="workflow-list">
+
+                    <div class="workflow-item">
+
+                        <div class="workflow-number">01</div>
+
+                        <div>
+                            <strong>Upload Script</strong>
+                            <span>PDF / image answer sheet</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-item">
+
+                        <div class="workflow-number">02</div>
+
+                        <div>
+                            <strong>OCR Processing</strong>
+                            <span>Extract handwritten content</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-item">
+
+                        <div class="workflow-number">03</div>
+
+                        <div>
+                            <strong>AI Evaluation</strong>
+                            <span>Semantic + keyword + concept analysis</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="workflow-item">
+
+                        <div class="workflow-number">04</div>
+
+                        <div>
+                            <strong>Marks & Feedback</strong>
+                            <span>Generate score and examiner feedback</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             FOOTER INFORMATION
+        ====================================================== -->
+
+        <section class="dashboard-bottom">
+
+            <div class="info-card">
+
+                <div class="info-icon">✓</div>
+
+                <div>
+
+                    <h3>
+                        OSM Platform Ready
+                    </h3>
+
+                    <p>
+                        Upload answer scripts, evaluate answers,
+                        manage examinations and monitor results
+                        from this centralized workspace.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="info-card">
+
+                <div class="info-icon">⚡</div>
+
+                <div>
+
+                    <h3>
+                        Hybrid AI Evaluation
+                    </h3>
+
+                    <p>
+                        The platform combines semantic similarity,
+                        keyword matching, concept coverage,
+                        scoring and anomaly detection.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
 
     </main>
 
 </div>
 
 
-<script
-    src="{{ url_for('static', filename='js/dashboard.js') }}"
-></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 
 </body>
-
 </html>

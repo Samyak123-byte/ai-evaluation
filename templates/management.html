@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="AI-Driven Examination and On-Screen Marking Management Dashboard"
+    >
+
+    <title>
+        Management Center | AI-Driven OSM
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        /* =========================================================
+           MANAGEMENT PAGE
+        ========================================================= */
+
+        :root {
+            --mg-bg: #080b14;
+            --mg-card: rgba(18, 24, 39, 0.82);
+            --mg-card-2: rgba(23, 30, 49, 0.92);
+            --mg-border: rgba(255,255,255,0.09);
+            --mg-text: #f7f9ff;
+            --mg-muted: #9ba6bd;
+            --mg-primary: #6d7cff;
+            --mg-primary-2: #8d5cff;
+            --mg-success: #25d695;
+            --mg-warning: #f6b73c;
+            --mg-danger: #ff5d73;
+            --mg-info: #35b8ff;
+            --mg-shadow: 0 20px 60px rgba(0,0,0,0.30);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(
+                    circle at 10% 0%,
+                    rgba(109,124,255,0.15),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(141,92,255,0.12),
+                    transparent 30%
+                ),
+                var(--mg-bg);
+            color: var(--mg-text);
+            font-family:
+                Inter,
+                ui-sans-serif,
+                system-ui,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           LAYOUT
+        ========================================================= */
+
+        .management-page {
+            width: 100%;
+            max-width: 1650px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .management-header {
+            position: relative;
+            overflow: hidden;
+            padding: 30px;
+            margin-bottom: 24px;
+            border: 1px solid var(--mg-border);
+            border-radius: 24px;
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(109,124,255,0.17),
+                    rgba(141,92,255,0.08),
+                    rgba(18,24,39,0.9)
+                );
+            box-shadow: var(--mg-shadow);
+        }
+
+        .management-header::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            right: -100px;
+            top: -130px;
+            border-radius: 50%;
+            background: rgba(109,124,255,0.12);
+            filter: blur(4px);
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            margin-bottom: 12px;
+            border-radius: 999px;
+            background: rgba(109,124,255,0.13);
+            border: 1px solid rgba(109,124,255,0.22);
+            color: #bfc6ff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--mg-success);
+            box-shadow: 0 0 12px rgba(37,214,149,0.8);
+        }
+
+        .management-header h1 {
+            margin: 0 0 10px;
+            font-size: clamp(28px, 4vw, 44px);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+
+        .management-header p {
+            margin: 0;
+            max-width: 760px;
+            color: var(--mg-muted);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* =========================================================
+           BUTTONS
+        ========================================================= */
+
+        .mg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 10px 16px;
+            border: 1px solid var(--mg-border);
+            border-radius: 11px;
+            color: var(--mg-text);
+            background: rgba(255,255,255,0.05);
+            transition:
+                transform 0.2s ease,
+                background 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .mg-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(255,255,255,0.18);
+        }
+
+        .mg-btn-primary {
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--mg-primary),
+                    var(--mg-primary-2)
+                );
+            border-color: transparent;
+            box-shadow:
+                0 10px 25px rgba(109,124,255,0.22);
+        }
+
+        .mg-btn-danger {
+            color: #ff9aaa;
+            border-color: rgba(255,93,115,0.22);
+            background: rgba(255,93,115,0.08);
+        }
+
+        .mg-btn-success {
+            color: #7bf2c5;
+            border-color: rgba(37,214,149,0.2);
+            background: rgba(37,214,149,0.08);
+        }
+
+        .mg-btn-sm {
+            min-height: 34px;
+            padding: 7px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        /* =========================================================
+           STATS
+        ========================================================= */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(
+                    6,
+                    minmax(0, 1fr)
+                );
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 135px;
+            padding: 20px;
+            border: 1px solid var(--mg-border);
+            border-radius: 18px;
+            background: var(--mg-card);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.18);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            right: -35px;
+            bottom: -45px;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(109,124,255,0.07);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            border-radius: 11px;
+            background: rgba(109,124,255,0.12);
+            font-size: 19px;
+        }
+
+        .stat-label {
+            color: var(--mg-muted);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .stat-value {
+            display: block;
+            margin-top: 6px;
+            font-size: 28px;
+            font-weight: 850;
+            letter-spacing: -0.03em;
+        }
+
+        /* =========================================================
+           SYSTEM BAR
+        ========================================================= */
+
+        .system-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
+            padding: 14px 17px;
+            border: 1px solid var(--mg-border);
+            border-radius: 15px;
+            background: rgba(18,24,39,0.68);
+        }
+
+        .system-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .health-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: rgba(37,214,149,0.1);
+            color: #72eab9;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .health-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--mg-success);
+        }
+
+        .last-updated {
+            color: var(--mg-muted);
+            font-size: 12px;
+        }
+
+        /* =========================================================
+           TABS
+        ========================================================= */
+
+        .management-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 7px;
+            margin-bottom: 18px;
+            overflow-x: auto;
+            border: 1px solid var(--mg-border);
+            border-radius: 15px;
+            background: rgba(18,24,39,0.72);
+        }
+
+        .management-tab {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 15px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            color: var(--mg-muted);
+            background: transparent;
+            font-size: 13px;
+            font-weight: 750;
+            transition: all 0.2s ease;
+        }
+
+        .management-tab:hover {
+            color: var(--mg-text);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .management-tab.active {
+            color: #fff;
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(109,124,255,0.25),
+                    rgba(141,92,255,0.18)
+                );
+            border-color: rgba(109,124,255,0.25);
+        }
+
+        .tab-count {
+            min-width: 21px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            font-size: 10px;
+        }
+
+        /* =========================================================
+           TAB CONTENT
+        ========================================================= */
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.22s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-card {
+            overflow: hidden;
+            border: 1px solid var(--mg-border);
+            border-radius: 18px;
+            background: var(--mg-card);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.16);
+        }
+
+        .section-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--mg-border);
+        }
+
+        .section-title h2 {
+            margin: 0 0 4px;
+            font-size: 17px;
+        }
+
+        .section-title p {
+            margin: 0;
+            color: var(--mg-muted);
+            font-size: 12px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            min-width: 220px;
+            padding: 10px 13px;
+            border: 1px solid var(--mg-border);
+            border-radius: 10px;
+            outline: none;
+            color: var(--mg-text);
+            background: rgba(255,255,255,0.04);
+        }
+
+        .search-box:focus {
+            border-color: rgba(109,124,255,0.55);
+            box-shadow: 0 0 0 3px rgba(109,124,255,0.08);
+        }
+
+        /* =========================================================
+           TABLE
+        ========================================================= */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .management-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        .management-table th {
+            padding: 13px 15px;
+            text-align: left;
+            color: #aeb8cc;
+            background: rgba(255,255,255,0.025);
+            border-bottom: 1px solid var(--mg-border);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+
+        .management-table td {
+            padding: 14px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.055);
+            color: #e9edf7;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .management-table tbody tr {
+            transition: background 0.18s ease;
+        }
+
+        .management-table tbody tr:hover {
+            background: rgba(255,255,255,0.025);
+        }
+
+        .management-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cell-primary {
+            font-weight: 750;
+        }
+
+        .cell-muted {
+            color: var(--mg-muted);
+        }
+
+        .truncate {
+            max-width: 280px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .score-value {
+            font-weight: 850;
+        }
+
+        /* =========================================================
+           BADGES
+        ========================================================= */
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .status-badge::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-success {
+            color: #69e7b5;
+            background: rgba(37,214,149,0.1);
+            border: 1px solid rgba(37,214,149,0.14);
+        }
+
+        .status-warning {
+            color: #ffd078;
+            background: rgba(246,183,60,0.1);
+            border: 1px solid rgba(246,183,60,0.14);
+        }
+
+        .status-danger {
+            color: #ff8c9e;
+            background: rgba(255,93,115,0.1);
+            border: 1px solid rgba(255,93,115,0.14);
+        }
+
+        .status-info {
+            color: #74d1ff;
+            background: rgba(53,184,255,0.1);
+            border: 1px solid rgba(53,184,255,0.14);
+        }
+
+        /* =========================================================
+           QUESTION FORM
+        ========================================================= */
+
+        .question-workspace {
+            padding: 20px;
+            border-bottom: 1px solid var(--mg-border);
+        }
+
+        .question-form {
+            display: grid;
+            gap: 12px;
+            padding: 18px;
+            border: 1px solid var(--mg-border);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.025);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 160px 160px 1fr;
+            gap: 12px;
+        }
+
+        .form-field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .form-field label {
+            color: #aeb8cc;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--mg-border);
+            border-radius: 9px;
+            outline: none;
+            color: var(--mg-text);
+            background: rgba(0,0,0,0.18);
+        }
+
+        .form-control:focus {
+            border-color: rgba(109,124,255,0.55);
+            box-shadow: 0 0 0 3px rgba(109,124,255,0.08);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .question-select-area {
+            padding: 20px;
+            border-bottom: 1px solid var(--mg-border);
+        }
+
+        .question-select-area label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aeb8cc;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        /* =========================================================
+           MODAL
+        ========================================================= */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 5000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.72);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            width: min(560px, 100%);
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            background:
+                linear-gradient(
+                    145deg,
+                    #151c2c,
+                    #0e1320
+                );
+            box-shadow: 0 30px 90px rgba(0,0,0,0.55);
+            animation: modalIn 0.2s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.97) translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0 0 5px;
+            font-size: 21px;
+        }
+
+        .modal-header p {
+            margin: 0;
+            color: var(--mg-muted);
+            font-size: 12px;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 9px;
+            color: #cbd2e2;
+            background: rgba(255,255,255,0.06);
+            font-size: 18px;
+        }
+
+        .modal-form {
+            display: grid;
+            gap: 13px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            margin-top: 7px;
+        }
+
+        /* =========================================================
+           TOAST
+        ========================================================= */
+
+        #toastContainer {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 9000;
+            display: grid;
+            gap: 10px;
+            width: min(370px, calc(100vw - 30px));
+        }
+
+        .toast {
+            padding: 14px 16px;
+            border: 1px solid var(--mg-border);
+            border-radius: 13px;
+            background: #131a29;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+            animation: toastIn 0.2s ease;
+        }
+
+        .toast-title {
+            margin-bottom: 3px;
+            font-size: 13px;
+            font-weight: 850;
+        }
+
+        .toast-message {
+            color: var(--mg-muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .toast.success {
+            border-color: rgba(37,214,149,0.22);
+        }
+
+        .toast.error {
+            border-color: rgba(255,93,115,0.22);
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* =========================================================
+           EMPTY / LOADING
+        ========================================================= */
+
+        .table-message {
+            padding: 45px 20px !important;
+            text-align: center !important;
+            color: var(--mg-muted) !important;
+        }
+
+        .loading-spinner {
+            width: 22px;
+            height: 22px;
+            margin: 0 auto 10px;
+            border: 2px solid rgba(255,255,255,0.12);
+            border-top-color: var(--mg-primary);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+
+        @media (max-width: 1250px) {
+
+            .stats-grid {
+                grid-template-columns:
+                    repeat(3, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 800px) {
+
+            .management-page {
+                padding: 15px;
+            }
+
+            .management-header {
+                padding: 22px;
+                border-radius: 18px;
+            }
+
+            .header-top {
+                flex-direction: column;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+
+            .header-actions .mg-btn {
+                flex: 1;
+            }
+
+            .stats-grid {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+
+            .system-bar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .section-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+            }
+
+            .search-box {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .management-tabs {
+                border-radius: 12px;
+            }
+
+            .management-header h1 {
+                font-size: 29px;
+            }
+
+            .modal {
+                padding: 10px;
+            }
+
+            .modal-content {
+                padding: 18px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="management-page">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="management-header">
+
+        <div class="header-content">
+
+            <div class="header-top">
+
+                <div>
+
+                    <div class="eyebrow">
+                        <span class="live-dot"></span>
+                        AI OSM Control Center
+                    </div>
+
+                    <h1>
+                        Examination Management
+                    </h1>
+
+                    <p>
+                        Centralized control for students,
+                        examinations, questions, submissions
+                        and AI-powered evaluation.
+                    </p>
+
+                </div>
+
+                <div class="header-actions">
+
+                    <button
+                        class="mg-btn"
+                        type="button"
+                        onclick="refreshAll()"
+                    >
+                        ↻ Refresh
+                    </button>
+
+                    <button
+                        class="mg-btn mg-btn-primary"
+                        type="button"
+                        onclick="openStudentModal()"
+                    >
+                        + Student
+                    </button>
+
+                    <button
+                        class="mg-btn mg-btn-primary"
+                        type="button"
+                        onclick="openExamModal()"
+                    >
+                        + Exam
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         STATISTICS
+    ====================================================== -->
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                👨‍🎓
+            </div>
+
+            <span class="stat-label">
+                Students
+            </span>
+
+            <strong
+                class="stat-value"
+                id="studentCount"
+            >
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📝
+            </div>
+
+            <span class="stat-label">
+                Exams
+            </span>
+
+            <strong
+                class="stat-value"
+                id="examCount"
+            >
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📚
+            </div>
+
+            <span class="stat-label">
+                Questions
+            </span>
+
+            <strong
+                class="stat-value"
+                id="questionCount"
+            >
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📄
+            </div>
+
+            <span class="stat-label">
+                Submissions
+            </span>
+
+            <strong
+                class="stat-value"
+                id="submissionCount"
+            >
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🤖
+            </div>
+
+            <span class="stat-label">
+                AI Evaluations
+            </span>
+
+            <strong
+                class="stat-value"
+                id="evaluationCount"
+            >
+                0
+            </strong>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🎯
+            </div>
+
+            <span class="stat-label">
+                Average Score
+            </span>
+
+            <strong
+                class="stat-value"
+                id="averageMarks"
+            >
+                0%
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         SYSTEM STATUS
+    ====================================================== -->
+
+    <div class="system-bar">
+
+        <div class="system-left">
+
+            <div
+                class="health-pill"
+                id="healthPill"
+            >
+                <span class="health-dot"></span>
+                System Healthy
+            </div>
+
+            <span
+                class="last-updated"
+                id="lastUpdated"
+            >
+                Waiting for data...
+            </span>
+
+        </div>
+
+        <div>
+
+            <span
+                class="status-badge status-warning"
+                id="anomalyStatus"
+            >
+                0 anomalies
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         TABS
+    ====================================================== -->
+
+    <div class="management-tabs">
+
+        <button
+            class="management-tab active"
+            data-tab="students"
+            onclick="showTab('students', this)"
+        >
+            👨‍🎓 Students
+            <span
+                class="tab-count"
+                id="studentTabCount"
+            >0</span>
+        </button>
+
+
+        <button
+            class="management-tab"
+            data-tab="exams"
+            onclick="showTab('exams', this)"
+        >
+            📝 Exams
+            <span
+                class="tab-count"
+                id="examTabCount"
+            >0</span>
+        </button>
+
+
+        <button
+            class="management-tab"
+            data-tab="questions"
+            onclick="showTab('questions', this)"
+        >
+            📚 Questions
+        </button>
+
+
+        <button
+            class="management-tab"
+            data-tab="submissions"
+            onclick="showTab('submissions', this)"
+        >
+            📄 Submissions
+            <span
+                class="tab-count"
+                id="submissionTabCount"
+            >0</span>
+        </button>
+
+
+        <button
+            class="management-tab"
+            data-tab="evaluations"
+            onclick="showTab('evaluations', this)"
+        >
+            🤖 AI Evaluations
+            <span
+                class="tab-count"
+                id="evaluationTabCount"
+            >0</span>
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         STUDENTS
+    ====================================================== -->
+
+    <section
+        id="students"
+        class="tab-content active"
+    >
+
+        <div class="section-card">
+
+            <div class="section-toolbar">
+
+                <div class="section-title">
+
+                    <h2>
+                        Student Management
+                    </h2>
+
+                    <p>
+                        Add, update, search and manage
+                        registered students.
+                    </p>
+
+                </div>
+
+                <div class="toolbar-actions">
+
+                    <input
+                        type="search"
+                        id="studentSearch"
+                        class="search-box"
+                        placeholder="Search students..."
+                        oninput="filterTable('studentsTable', this.value)"
+                    >
+
+                    <button
+                        class="mg-btn mg-btn-primary"
+                        onclick="openStudentModal()"
+                    >
+                        + Add Student
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table class="management-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Course</th>
+                            <th>Semester</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="studentsTable">
+
+                        <tr>
+                            <td
+                                colspan="7"
+                                class="table-message"
+                            >
+                                <div class="loading-spinner"></div>
+                                Loading students...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         EXAMS
+    ====================================================== -->
+
+    <section
+        id="exams"
+        class="tab-content"
+    >
+
+        <div class="section-card">
+
+            <div class="section-toolbar">
+
+                <div class="section-title">
+
+                    <h2>
+                        Examination Management
+                    </h2>
+
+                    <p>
+                        Create and monitor examination
+                        configurations.
+                    </p>
+
+                </div>
+
+                <div class="toolbar-actions">
+
+                    <input
+                        type="search"
+                        id="examSearch"
+                        class="search-box"
+                        placeholder="Search exams..."
+                        oninput="filterTable('examsTable', this.value)"
+                    >
+
+                    <button
+                        class="mg-btn mg-btn-primary"
+                        onclick="openExamModal()"
+                    >
+                        + Create Exam
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table class="management-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Duration</th>
+                            <th>Marks</th>
+                            <th>Questions</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="examsTable">
+
+                        <tr>
+                            <td
+                                colspan="8"
+                                class="table-message"
+                            >
+                                <div class="loading-spinner"></div>
+                                Loading examinations...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         QUESTIONS
+    ====================================================== -->
+
+    <section
+        id="questions"
+        class="tab-content"
+    >
+
+        <div class="section-card">
+
+            <div class="question-select-area">
+
+                <label for="questionExamSelect">
+                    Select Examination
+                </label>
+
+                <select
+                    id="questionExamSelect"
+                    class="form-control"
+                >
+
+                    <option value="">
+                        Select an exam to manage questions
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div id="questionFormArea"></div>
+
+
+            <div class="table-container">
+
+                <table class="management-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>No.</th>
+                            <th>Question</th>
+                            <th>Expected Answer</th>
+                            <th>Marks</th>
+                            <th>Rubric</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="questionsTable">
+
+                        <tr>
+
+                            <td
+                                colspan="6"
+                                class="table-message"
+                            >
+                                Select an examination above.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         SUBMISSIONS
+    ====================================================== -->
+
+    <section
+        id="submissions"
+        class="tab-content"
+    >
+
+        <div class="section-card">
+
+            <div class="section-toolbar">
+
+                <div class="section-title">
+
+                    <h2>
+                        Submission Monitoring
+                    </h2>
+
+                    <p>
+                        Monitor OCR processing and
+                        evaluation status.
+                    </p>
+
+                </div>
+
+                <div class="toolbar-actions">
+
+                    <input
+                        type="search"
+                        id="submissionSearch"
+                        class="search-box"
+                        placeholder="Search submissions..."
+                        oninput="filterTable('submissionsTable', this.value)"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table class="management-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student</th>
+                            <th>Exam</th>
+                            <th>File</th>
+                            <th>OCR</th>
+                            <th>Evaluation</th>
+                            <th>Uploaded</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="submissionsTable">
+
+                        <tr>
+                            <td
+                                colspan="7"
+                                class="table-message"
+                            >
+                                <div class="loading-spinner"></div>
+                                Loading submissions...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         AI EVALUATIONS
+    ====================================================== -->
+
+    <section
+        id="evaluations"
+        class="tab-content"
+    >
+
+        <div class="section-card">
+
+            <div class="section-toolbar">
+
+                <div class="section-title">
+
+                    <h2>
+                        AI Evaluation Monitoring
+                    </h2>
+
+                    <p>
+                        Semantic, keyword and concept-based
+                        evaluation performance.
+                    </p>
+
+                </div>
+
+                <div class="toolbar-actions">
+
+                    <input
+                        type="search"
+                        id="evaluationSearch"
+                        class="search-box"
+                        placeholder="Search evaluations..."
+                        oninput="filterTable('evaluationsTable', this.value)"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="table-container">
+
+                <table class="management-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Student</th>
+                            <th>Exam</th>
+                            <th>Semantic</th>
+                            <th>Keyword</th>
+                            <th>Concept</th>
+                            <th>Overall</th>
+                            <th>Marks</th>
+                            <th>Anomaly</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="evaluationsTable">
+
+                        <tr>
+                            <td
+                                colspan="9"
+                                class="table-message"
+                            >
+                                <div class="loading-spinner"></div>
+                                Loading AI evaluations...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =========================================================
+     STUDENT MODAL
+========================================================= -->
+
+<div
+    id="studentModal"
+    class="modal"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2 id="studentModalTitle">
+                    Add Student
+                </h2>
+
+                <p>
+                    Register a student in the examination system.
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="modal-close"
+                onclick="closeModal('studentModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            id="studentForm"
+            class="modal-form"
+        >
+
+            <input
+                type="hidden"
+                id="studentDbId"
+            >
+
+
+            <div class="form-field">
+
+                <label for="studentId">
+                    Student ID
+                </label>
+
+                <input
+                    type="text"
+                    id="studentId"
+                    class="form-control"
+                    placeholder="e.g. STU001"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="studentName">
+                    Full Name
+                </label>
+
+                <input
+                    type="text"
+                    id="studentName"
+                    class="form-control"
+                    placeholder="Student name"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="studentEmail">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="studentEmail"
+                    class="form-control"
+                    placeholder="student@example.com"
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="studentCourse">
+                    Course
+                </label>
+
+                <input
+                    type="text"
+                    id="studentCourse"
+                    class="form-control"
+                    placeholder="B.Tech CSE"
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="studentSemester">
+                    Semester
+                </label>
+
+                <input
+                    type="text"
+                    id="studentSemester"
+                    class="form-control"
+                    placeholder="Semester 5"
+                >
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="mg-btn"
+                    onclick="closeModal('studentModal')"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="mg-btn mg-btn-primary"
+                    id="studentSubmitButton"
+                >
+                    Add Student
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     EXAM MODAL
+========================================================= -->
+
+<div
+    id="examModal"
+    class="modal"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2>
+                    Create Examination
+                </h2>
+
+                <p>
+                    Configure a new examination.
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="modal-close"
+                onclick="closeModal('examModal')"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <form
+            id="examForm"
+            class="modal-form"
+        >
+
+            <div class="form-field">
+
+                <label for="examCode">
+                    Exam Code
+                </label>
+
+                <input
+                    type="text"
+                    id="examCode"
+                    class="form-control"
+                    placeholder="Leave blank for automatic code"
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="examTitle">
+                    Exam Title
+                </label>
+
+                <input
+                    type="text"
+                    id="examTitle"
+                    class="form-control"
+                    placeholder="Artificial Intelligence Mid-Term"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="examSubject">
+                    Subject
+                </label>
+
+                <input
+                    type="text"
+                    id="examSubject"
+                    class="form-control"
+                    placeholder="Artificial Intelligence"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-grid">
+
+                <div class="form-field">
+
+                    <label for="examDuration">
+                        Duration
+                    </label>
+
+                    <input
+                        type="number"
+                        id="examDuration"
+                        class="form-control"
+                        value="60"
+                        min="1"
+                    >
+
+                </div>
+
+
+                <div class="form-field">
+
+                    <label for="examMarks">
+                        Total Marks
+                    </label>
+
+                    <input
+                        type="number"
+                        id="examMarks"
+                        class="form-control"
+                        value="100"
+                        min="1"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="mg-btn"
+                    onclick="closeModal('examModal')"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="mg-btn mg-btn-primary"
+                >
+                    Create Exam
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     TOAST CONTAINER
+========================================================= -->
+
+<div id="toastContainer"></div>
+
+
+<script
+    src="{{ url_for('static', filename='js/management.js') }}"
+></script>
+
+</body>
+
+</html>

@@ -1,116 +1,1229 @@
+
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>
-        Student Results
-    </title>
+    <title>Student Results | AI Examination System</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static',
-        filename='css/style.css') }}"
-    >
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-size: 14px;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: #172554;
+            font-size: 28px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .button {
+            display: inline-block;
+            border: none;
+            border-radius: 7px;
+            padding: 11px 16px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .button.secondary {
+            background: #475569;
+        }
+
+        .button.secondary:hover {
+            background: #334155;
+        }
+
+        .search-card,
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .search-form input:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #2563eb;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .stat-card p {
+            margin: 0 0 12px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            color: #172554;
+            font-size: 28px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #172554;
+            font-size: 20px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th,
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge.good {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.average {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge.low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.neutral {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .message {
+            display: none;
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.info {
+            display: block;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .empty-state {
+            padding: 30px 15px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: #2563eb;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .feedback-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                align-items: flex-start;
+            }
+
+            .navbar a {
+                margin-left: 0;
+                margin-right: 12px;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+        }
+
+        @media print {
+            .navbar,
+            .search-card,
+            .no-print,
+            .footer {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .container {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+            }
+
+            .card,
+            .stat-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+        }
+    </style>
 </head>
-
 
 <body>
 
-<div class="container">
+    <nav class="navbar">
+        <h2>AI Examination &amp; On-Screen Marking</h2>
 
-    <h1>
-        Examination Result
-    </h1>
-
-    <div class="card">
-
-        <h2>
-            Student:
-            {{ student_id }}
-        </h2>
-
-        <div id="result">
-            Loading...
+        <div>
+            <a href="/">Home</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/upload">Upload</a>
         </div>
+    </nav>
 
-    </div>
+    <main class="container">
 
-</div>
+        <section class="page-header">
+            <div>
+                <h1>Student Results</h1>
+                <p>View AI-based evaluation results and feedback.</p>
+            </div>
 
+            <div class="no-print">
+                <button class="button" id="refreshButton" type="button">
+                    Refresh Results
+                </button>
 
-<script>
+                <button class="button secondary" id="exportButton" type="button">
+                    Export CSV
+                </button>
 
-async function loadResult() {
+                <button class="button secondary" id="printButton" type="button">
+                    Print
+                </button>
+            </div>
+        </section>
 
-    const response =
-        await fetch(
-            "/api/result/{{ student_id }}"
-        );
+        <div id="messageBox" class="message" role="status" aria-live="polite"></div>
 
-    const data =
-        await response.json();
+        <section class="search-card">
+            <h2>Find Student Results</h2>
 
+            <form id="searchForm" class="search-form">
+                <input
+                    type="text"
+                    id="studentIdInput"
+                    name="student_id"
+                    placeholder="Enter Student ID"
+                    autocomplete="off"
+                    required
+                >
 
-    let html = `
+                <button class="button" type="submit">
+                    Search Results
+                </button>
+            </form>
+        </section>
 
-        <h2>
-            Total:
-            ${data.total_marks}
-            /
-            ${data.maximum_marks}
-        </h2>
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p>Student ID</p>
+                <h2 id="studentIdValue">—</h2>
+            </div>
 
-        <h2>
-            Percentage:
-            ${data.percentage}%
-        </h2>
+            <div class="stat-card">
+                <p>Total Questions</p>
+                <h2 id="totalQuestions">0</h2>
+            </div>
 
-    `;
+            <div class="stat-card">
+                <p>Total Marks</p>
+                <h2 id="totalMarks">0 / 0</h2>
+            </div>
 
+            <div class="stat-card">
+                <p>Overall Percentage</p>
+                <h2 id="overallPercentage">—</h2>
 
-    data.results.forEach(
-        item => {
-
-            html += `
-
-                <div class="result-item">
-
-                    <h3>
-                        ${item.question_text || "Question"}
-                    </h3>
-
-                    <p>
-                        Marks:
-                        ${item.marks}
-                        /
-                        ${item.max_marks}
-                    </p>
-
-                    <p>
-                        ${item.feedback}
-                    </p>
-
+                <div class="progress-track">
+                    <div id="overallProgress" class="progress-bar"></div>
                 </div>
+            </div>
+        </section>
 
-            `;
+        <section class="card">
+            <h2>Evaluation Results</h2>
 
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Marks Obtained</th>
+                            <th>Max Marks</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="resultsTableBody">
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                Enter a student ID to load results.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>AI Evaluation Details</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Question</th>
+                            <th>Semantic Score</th>
+                            <th>Keyword Score</th>
+                            <th>Concept Score</th>
+                            <th>Overall Score</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="criteriaTableBody">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                No evaluation details available.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>AI Feedback</h2>
+            <div id="feedbackContainer" class="feedback-text">
+                Feedback will appear here after results are loaded.
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        AI-Driven Examination &amp; On-Screen Marking Transformation
+    </footer>
+
+    <script>
+        "use strict";
+
+        const state = {
+            studentId: "",
+            records: []
+        };
+
+        const API_ENDPOINTS = [
+            function (id) {
+                return "/api/result/" + encodeURIComponent(id);
+            },
+            function (id) {
+                return "/api/result/student/" + encodeURIComponent(id);
+            },
+            function (id) {
+                return "/api/results/" + encodeURIComponent(id);
+            },
+            function (id) {
+                return "/api/results/student/" + encodeURIComponent(id);
+            },
+            function (id) {
+                return "/api/management/evaluations?student_id=" +
+                    encodeURIComponent(id);
+            }
+        ];
+
+        function getElement(id) {
+            return document.getElementById(id);
         }
-    );
 
+        function safeText(value, fallback) {
+            if (value === null || value === undefined || value === "") {
+                return fallback || "—";
+            }
 
-    document.getElementById(
-        "result"
-    ).innerHTML = html;
-}
+            if (typeof value === "object") {
+                try {
+                    return JSON.stringify(value);
+                } catch (error) {
+                    return fallback || "—";
+                }
+            }
 
+            return String(value);
+        }
 
-loadResult();
+        function asNumber(value) {
+            if (value === null || value === undefined || value === "") {
+                return null;
+            }
 
-</script>
+            const number = Number(value);
+
+            return Number.isFinite(number) ? number : null;
+        }
+
+        function formatNumber(value, decimals) {
+            const number = asNumber(value);
+
+            if (number === null) {
+                return "—";
+            }
+
+            return number.toFixed(
+                typeof decimals === "number" ? decimals : 2
+            );
+        }
+
+        function escapeHTML(value) {
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showMessage(message, type) {
+            const box = getElement("messageBox");
+
+            box.textContent = message;
+            box.className = "message " + (type || "info");
+        }
+
+        function clearMessage() {
+            const box = getElement("messageBox");
+
+            box.textContent = "";
+            box.className = "message";
+        }
+
+        function normalizeScore(value) {
+            const number = asNumber(value);
+
+            if (number === null) {
+                return null;
+            }
+
+            return Math.max(0, Math.min(100, number));
+        }
+
+        function getScore(record) {
+            const candidates = [
+                record.overall_score,
+                record.overallScore,
+                record.score,
+                record.percentage,
+                record.final_score
+            ];
+
+            for (let i = 0; i < candidates.length; i++) {
+                const score = asNumber(candidates[i]);
+
+                if (score !== null) {
+                    return score;
+                }
+            }
+
+            const marks = getMarks(record);
+            const maxMarks = getMaxMarks(record);
+
+            if (marks !== null && maxMarks !== null && maxMarks > 0) {
+                return (marks / maxMarks) * 100;
+            }
+
+            return null;
+        }
+
+        function getMarks(record) {
+            const values = [
+                record.marks,
+                record.marks_obtained,
+                record.obtained_marks,
+                record.score_marks
+            ];
+
+            for (let i = 0; i < values.length; i++) {
+                const number = asNumber(values[i]);
+
+                if (number !== null) {
+                    return number;
+                }
+            }
+
+            return null;
+        }
+
+        function getMaxMarks(record) {
+            const values = [
+                record.max_marks,
+                record.maxMarks,
+                record.total_marks,
+                record.maximum_marks
+            ];
+
+            for (let i = 0; i < values.length; i++) {
+                const number = asNumber(values[i]);
+
+                if (number !== null) {
+                    return number;
+                }
+            }
+
+            return null;
+        }
+
+        function getQuestion(record) {
+            const values = [
+                record.question,
+                record.question_text,
+                record.question_title,
+                record.question_id
+            ];
+
+            for (let i = 0; i < values.length; i++) {
+                if (values[i] !== null && values[i] !== undefined &&
+                    values[i] !== "") {
+                    return safeText(values[i], "Question");
+                }
+            }
+
+            return "Question";
+        }
+
+        function getFeedback(record) {
+            const values = [
+                record.feedback,
+                record.ai_feedback,
+                record.comments,
+                record.message
+            ];
+
+            for (let i = 0; i < values.length; i++) {
+                if (values[i] !== null && values[i] !== undefined &&
+                    values[i] !== "") {
+                    return safeText(values[i], "");
+                }
+            }
+
+            return "";
+        }
+
+        function normalizeBoolean(value) {
+            if (typeof value === "boolean") {
+                return value;
+            }
+
+            if (typeof value === "number") {
+                return value !== 0;
+            }
+
+            if (typeof value === "string") {
+                const text = value.trim().toLowerCase();
+
+                return [
+                    "true",
+                    "1",
+                    "yes",
+                    "detected",
+                    "anomaly"
+                ].includes(text);
+            }
+
+            if (value && typeof value === "object") {
+                if ("detected" in value) {
+                    return normalizeBoolean(value.detected);
+                }
+
+                if ("is_anomaly" in value) {
+                    return normalizeBoolean(value.is_anomaly);
+                }
+
+                if ("status" in value) {
+                    return normalizeBoolean(value.status);
+                }
+            }
+
+            return false;
+        }
+
+        function getStatus(record) {
+            if (normalizeBoolean(record.anomaly) ||
+                normalizeBoolean(record.is_anomaly)) {
+                return {
+                    label: "Review Required",
+                    className: "low"
+                };
+            }
+
+            const score = getScore(record);
+
+            if (score === null) {
+                return {
+                    label: "Evaluated",
+                    className: "neutral"
+                };
+            }
+
+            if (score >= 75) {
+                return {
+                    label: "Good",
+                    className: "good"
+                };
+            }
+
+            if (score >= 40) {
+                return {
+                    label: "Average",
+                    className: "average"
+                };
+            }
+
+            return {
+                label: "Needs Improvement",
+                className: "low"
+            };
+        }
+
+        function extractRecords(payload) {
+            if (Array.isArray(payload)) {
+                return payload;
+            }
+
+            if (!payload || typeof payload !== "object") {
+                return null;
+            }
+
+            const directKeys = [
+                "results",
+                "evaluations",
+                "records",
+                "items",
+                "student_results"
+            ];
+
+            for (let i = 0; i < directKeys.length; i++) {
+                const key = directKeys[i];
+
+                if (Array.isArray(payload[key])) {
+                    return payload[key];
+                }
+            }
+
+            if (payload.data !== undefined) {
+                if (Array.isArray(payload.data)) {
+                    return payload.data;
+                }
+
+                if (payload.data && typeof payload.data === "object") {
+                    const nested = extractRecords(payload.data);
+
+                    if (nested !== null) {
+                        return nested;
+                    }
+
+                    if (
+                        "student_id" in payload.data ||
+                        "overall_score" in payload.data ||
+                        "marks" in payload.data ||
+                        "question_id" in payload.data
+                    ) {
+                        return [payload.data];
+                    }
+                }
+            }
+
+            if (
+                "student_id" in payload ||
+                "overall_score" in payload ||
+                "marks" in payload ||
+                "question_id" in payload
+            ) {
+                return [payload];
+            }
+
+            return null;
+        }
+
+        async function requestJSON(url) {
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                cache: "no-store"
+            });
+
+            const text = await response.text();
+
+            let data;
+
+            try {
+                data = text ? JSON.parse(text) : null;
+            } catch (error) {
+                throw new Error(
+                    "The server returned a response that is not valid JSON."
+                );
+            }
+
+            if (!response.ok) {
+                const errorMessage =
+                    data && typeof data === "object"
+                        ? data.error || data.message
+                        : null;
+
+                throw new Error(
+                    errorMessage || "Request failed with status " +
+                    response.status
+                );
+            }
+
+            return data;
+        }
+
+        async function fetchResults(studentId) {
+            const errors = [];
+
+            for (let i = 0; i < API_ENDPOINTS.length; i++) {
+                const url = API_ENDPOINTS[i](studentId);
+
+                try {
+                    const payload = await requestJSON(url);
+                    const records = extractRecords(payload);
+
+                    if (records !== null) {
+                        return records.filter(function (record) {
+                            return record &&
+                                typeof record === "object";
+                        });
+                    }
+
+                    errors.push(url + ": unexpected response format");
+                } catch (error) {
+                    errors.push(url + ": " + error.message);
+                }
+            }
+
+            throw new Error(
+                "Could not load results. Check that your Flask result API " +
+                "supports one of the configured endpoints. " +
+                "Last error: " + (errors[errors.length - 1] || "Unknown error")
+            );
+        }
+
+        function renderSummary(records, studentId) {
+            let totalMarks = 0;
+            let maximumMarks = 0;
+            let totalPercentage = 0;
+            let percentageCount = 0;
+
+            records.forEach(function (record) {
+                const marks = getMarks(record);
+                const maxMarks = getMaxMarks(record);
+                const score = getScore(record);
+
+                if (marks !== null) {
+                    totalMarks += marks;
+                }
+
+                if (maxMarks !== null) {
+                    maximumMarks += maxMarks;
+                }
+
+                if (score !== null) {
+                    totalPercentage += score;
+                    percentageCount++;
+                }
+            });
+
+            const percentage = maximumMarks > 0
+                ? (totalMarks / maximumMarks) * 100
+                : (
+                    percentageCount > 0
+                        ? totalPercentage / percentageCount
+                        : null
+                );
+
+            getElement("studentIdValue").textContent = studentId;
+            getElement("totalQuestions").textContent = String(records.length);
+
+            getElement("totalMarks").textContent =
+                formatNumber(totalMarks) + " / " +
+                formatNumber(maximumMarks);
+
+            getElement("overallPercentage").textContent =
+                percentage === null
+                    ? "—"
+                    : formatNumber(percentage) + "%";
+
+            const safePercentage = percentage === null
+                ? 0
+                : Math.max(0, Math.min(100, percentage));
+
+            getElement("overallProgress").style.width =
+                safePercentage + "%";
+        }
+
+        function renderResults(records) {
+            const tbody = getElement("resultsTableBody");
+
+            if (!records.length) {
+                tbody.innerHTML =
+                    '<tr><td colspan="6" class="empty-state">' +
+                    'No results found for this student.</td></tr>';
+
+                return;
+            }
+
+            tbody.innerHTML = records.map(function (record, index) {
+                const marks = getMarks(record);
+                const maxMarks = getMaxMarks(record);
+                const score = getScore(record);
+                const status = getStatus(record);
+
+                return (
+                    "<tr>" +
+                        "<td>" + (index + 1) + "</td>" +
+                        "<td>" + escapeHTML(getQuestion(record)) + "</td>" +
+                        "<td>" + escapeHTML(formatNumber(marks)) + "</td>" +
+                        "<td>" + escapeHTML(formatNumber(maxMarks)) + "</td>" +
+                        "<td>" + escapeHTML(
+                            score === null
+                                ? "—"
+                                : formatNumber(score) + "%"
+                        ) + "</td>" +
+                        '<td><span class="badge ' +
+                            escapeHTML(status.className) + '">' +
+                            escapeHTML(status.label) +
+                        "</span></td>" +
+                    "</tr>"
+                );
+            }).join("");
+        }
+
+        function renderCriteria(records) {
+            const tbody = getElement("criteriaTableBody");
+
+            if (!records.length) {
+                tbody.innerHTML =
+                    '<tr><td colspan="5" class="empty-state">' +
+                    'No evaluation details available.</td></tr>';
+
+                return;
+            }
+
+            tbody.innerHTML = records.map(function (record) {
+                return (
+                    "<tr>" +
+                        "<td>" + escapeHTML(getQuestion(record)) + "</td>" +
+                        "<td>" + escapeHTML(formatNumber(
+                            record.semantic_score !== undefined
+                                ? record.semantic_score
+                                : record.semanticScore
+                        )) + "</td>" +
+                        "<td>" + escapeHTML(formatNumber(
+                            record.keyword_score !== undefined
+                                ? record.keyword_score
+                                : record.keywordScore
+                        )) + "</td>" +
+                        "<td>" + escapeHTML(formatNumber(
+                            record.concept_score !== undefined
+                                ? record.concept_score
+                                : record.conceptScore
+                        )) + "</td>" +
+                        "<td>" + escapeHTML(
+                            getScore(record) === null
+                                ? "—"
+                                : formatNumber(getScore(record)) + "%"
+                        ) + "</td>" +
+                    "</tr>"
+                );
+            }).join("");
+        }
+
+        function renderFeedback(records) {
+            const container = getElement("feedbackContainer");
+            const feedbackItems = [];
+
+            records.forEach(function (record, index) {
+                const feedback = getFeedback(record);
+
+                if (feedback) {
+                    feedbackItems.push(
+                        "Question " + (index + 1) + ": " + feedback
+                    );
+                }
+            });
+
+            container.textContent = feedbackItems.length
+                ? feedbackItems.join("\n\n")
+                : "No feedback is available for these results.";
+        }
+
+        function renderAll(records, studentId) {
+            state.studentId = studentId;
+            state.records = records;
+
+            renderSummary(records, studentId);
+            renderResults(records);
+            renderCriteria(records);
+            renderFeedback(records);
+        }
+
+        async function loadResults(studentId) {
+            const cleanedId = String(studentId || "").trim();
+
+            if (!cleanedId) {
+                showMessage("Please enter a valid Student ID.", "error");
+                return;
+            }
+
+            clearMessage();
+
+            getElement("refreshButton").disabled = true;
+            getElement("refreshButton").textContent = "Loading...";
+
+            try {
+                const records = await fetchResults(cleanedId);
+
+                renderAll(records, cleanedId);
+
+                if (records.length) {
+                    showMessage(
+                        "Results loaded successfully.",
+                        "success"
+                    );
+                } else {
+                    showMessage(
+                        "No evaluation records were found for this Student ID.",
+                        "info"
+                    );
+                }
+            } catch (error) {
+                state.records = [];
+
+                renderSummary([], cleanedId);
+                renderResults([]);
+                renderCriteria([]);
+                renderFeedback([]);
+
+                showMessage(
+                    error.message || "Unable to load results.",
+                    "error"
+                );
+
+                console.error("Results loading error:", error);
+            } finally {
+                getElement("refreshButton").disabled = false;
+                getElement("refreshButton").textContent = "Refresh Results";
+            }
+        }
+
+        function exportCSV() {
+            if (!state.records.length) {
+                showMessage(
+                    "There are no results to export.",
+                    "info"
+                );
+                return;
+            }
+
+            const headers = [
+                "Student ID",
+                "Question",
+                "Marks Obtained",
+                "Maximum Marks",
+                "Score Percentage",
+                "Semantic Score",
+                "Keyword Score",
+                "Concept Score",
+                "Feedback",
+                "Anomaly"
+            ];
+
+            const rows = state.records.map(function (record) {
+                return [
+                    state.studentId,
+                    getQuestion(record),
+                    getMarks(record),
+                    getMaxMarks(record),
+                    getScore(record),
+                    record.semantic_score,
+                    record.keyword_score,
+                    record.concept_score,
+                    getFeedback(record),
+                    normalizeBoolean(record.anomaly)
+                ];
+            });
+
+            function csvCell(value) {
+                const text = value === null || value === undefined
+                    ? ""
+                    : String(value);
+
+                return '"' + text.replace(/"/g, '""') + '"';
+            }
+
+            const csvContent = [headers].concat(rows)
+                .map(function (row) {
+                    return row.map(csvCell).join(",");
+                })
+                .join("\r\n");
+
+            const blob = new Blob(
+                ["\uFEFF" + csvContent],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download =
+                "results_" +
+                (state.studentId || "student").replace(/[^a-zA-Z0-9_-]/g, "_") +
+                ".csv";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(function () {
+                URL.revokeObjectURL(url);
+            }, 1000);
+        }
+
+        function getStudentIdFromURL() {
+            const parts = window.location.pathname.split("/").filter(Boolean);
+
+            if (parts.length >= 2 && parts[0] === "results") {
+                try {
+                    return decodeURIComponent(parts[1]);
+                } catch (error) {
+                    return parts[1];
+                }
+            }
+
+            if (parts.length >= 2 && parts[0] === "result") {
+                try {
+                    return decodeURIComponent(parts[1]);
+                } catch (error) {
+                    return parts[1];
+                }
+            }
+
+            const params = new URLSearchParams(window.location.search);
+
+            return params.get("student_id") || params.get("student") || "";
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = getElement("searchForm");
+            const input = getElement("studentIdInput");
+
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                loadResults(input.value);
+            });
+
+            getElement("refreshButton").addEventListener("click", function () {
+                const studentId = input.value.trim() || state.studentId;
+                loadResults(studentId);
+            });
+
+            getElement("exportButton").addEventListener("click", exportCSV);
+
+            getElement("printButton").addEventListener("click", function () {
+                window.print();
+            });
+
+            const initialStudentId = getStudentIdFromURL();
+
+            if (initialStudentId) {
+                input.value = initialStudentId;
+                loadResults(initialStudentId);
+            }
+        });
+    </script>
 
 </body>
-
 </html>
+

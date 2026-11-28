@@ -1,99 +1,213 @@
-async function evaluateAnswer() {
-
-    const question =
-        document.getElementById("question").value.trim();
-
-    const expected =
-        document.getElementById("expected").value.trim();
-
-    const student =
-        document.getElementById("student").value.trim();
-
-    const maxMarks =
-        Number(
-            document.getElementById("marks").value
-        );
-
-    const studentId =
-        document.getElementById("studentId").value.trim();
+/* ================================================================
+   EXAMAI OSM DASHBOARD
+   AI-DRIVEN EXAMINATION & ON-SCREEN MARKING
+================================================================ */
 
 
-    if (!question ||
-        !expected ||
-        !student) {
+/* ================================================================
+   API ENDPOINTS
+================================================================ */
 
-        showToast(
-            "Please complete all answer fields.",
-            "error"
-        );
+const DASHBOARD_API = "/api/analytics/dashboard";
+const AI_STATUS_API = "/api/ai/status";
+const SYSTEM_HEALTH_API = "/api/system/health";
 
+const REFRESH_INTERVAL = 30000;
+
+
+/* ================================================================
+   DOM HELPER
+================================================================ */
+
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+
+/* ================================================================
+   SAFE NUMBER
+================================================================ */
+
+function safeNumber(value, fallback = 0) {
+
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? number
+        : fallback;
+}
+
+
+/* ================================================================
+   SAFE TEXT
+================================================================ */
+
+function safeText(value, fallback = "") {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+        return fallback;
+    }
+
+    return String(value);
+}
+
+
+/* ================================================================
+   FORMAT NUMBER
+================================================================ */
+
+function formatNumber(value) {
+
+    return safeNumber(value)
+        .toLocaleString("en-IN");
+}
+
+
+/* ================================================================
+   FORMAT TIME
+================================================================ */
+
+function updateLastUpdated() {
+
+    const element = getElement("lastUpdated");
+
+    if (!element) {
         return;
     }
 
+    const now = new Date();
 
-    const button =
-        document.querySelector(".evaluate-btn");
-
-
-    button.disabled = true;
-
-    button.innerHTML =
-        "⟳ AI is evaluating...";
-
-
-    const resultPanel =
-        document.getElementById("resultPanel");
-
-
-    resultPanel.innerHTML = `
-
-        <div class="loading-state">
-
-            <div class="loader"></div>
-
-            <h3>
-                AI is analysing the answer...
-            </h3>
-
-            <p>
-                Checking semantic understanding,
-                keywords and concepts.
-            </p>
-
-        </div>
-
-    `;
+    element.textContent =
+        "Updated " +
+        now.toLocaleTimeString(
+            "en-IN",
+            {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            }
+        );
+}
 
 
-    const payload = {
+/* ================================================================
+   DASHBOARD STATUS
+================================================================ */
 
-        question: question,
+function setDashboardStatus(
+    message,
+    type = "info"
+) {
 
-        expected_answer: expected,
+    const box =
+        getElement("dashboardStatus");
 
-        student_answer: student,
+    if (!box) {
+        return;
+    }
 
-        max_marks: maxMarks,
+    box.textContent = message;
 
-        student_id: studentId
-    };
+    box.className =
+        "dashboard-status " + type;
+}
 
+
+/* ================================================================
+   ANIMATED NUMBER
+================================================================ */
+
+function animateNumber(
+    element,
+    target,
+    decimals = 0
+) {
+
+    if (!element) {
+        return;
+    }
+
+    const finalValue =
+        safeNumber(target);
+
+    const startValue =
+        safeNumber(
+            element.dataset.value || 0
+        );
+
+    const difference =
+        finalValue - startValue;
+
+    const duration = 650;
+
+    const startTime =
+        performance.now();
+
+    function step(currentTime) {
+
+        const progress =
+            Math.min(
+                (currentTime - startTime) /
+                duration,
+                1
+            );
+
+        const eased =
+            1 -
+            Math.pow(
+                1 - progress,
+                3
+            );
+
+        const current =
+            startValue +
+            difference * eased;
+
+        element.textContent =
+            decimals > 0
+                ? current.toFixed(decimals)
+                : formatNumber(
+                    Math.round(current)
+                );
+
+        if (progress < 1) {
+
+            requestAnimationFrame(step);
+
+        } else {
+
+            element.dataset.value =
+                String(finalValue);
+
+        }
+
+    }
+
+    requestAnimationFrame(step);
+}
+
+
+/* ================================================================
+   LOAD DASHBOARD STATISTICS
+================================================================ */
+
+async function loadDashboardStats() {
 
     try {
 
         const response =
             await fetch(
-                "/api/evaluation/evaluate",
+                DASHBOARD_API,
                 {
-                    method: "POST",
-
+                    method: "GET",
                     headers: {
-                        "Content-Type":
+                        "Accept":
                             "application/json"
                     },
-
-                    body:
-                        JSON.stringify(payload)
+                    cache: "no-store"
                 }
             );
 
@@ -102,298 +216,811 @@ async function evaluateAnswer() {
             await response.json();
 
 
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                `Dashboard API returned HTTP ${response.status}`
+            );
+
+        }
+
+
         if (!data.success) {
 
             throw new Error(
                 data.error ||
-                "Evaluation failed"
+                "Dashboard statistics unavailable."
             );
+
         }
 
 
-        renderResult(data);
+        const stats =
+            data.data || {};
+
+
+        updateDashboardStats(stats);
+
+        updateLastUpdated();
+
+        setDashboardStatus(
+            "Live dashboard data connected.",
+            "success"
+        );
 
 
     } catch (error) {
 
-        resultPanel.innerHTML = `
-
-            <div class="error-state">
-
-                <div>
-                    ⚠
-                </div>
-
-                <h3>
-                    Evaluation Failed
-                </h3>
-
-                <p>
-                    ${error.message}
-                </p>
-
-            </div>
-
-        `;
-
-    } finally {
-
-        button.disabled = false;
-
-        button.innerHTML =
-            "✦ Evaluate with AI";
-    }
-}
-
-
-function renderResult(data) {
-
-    const result =
-        document.getElementById(
-            "resultPanel"
+        console.error(
+            "Dashboard statistics error:",
+            error
         );
 
 
-    const scores =
-        data.scores;
+        setDashboardStatus(
+            "Dashboard is online, but live statistics are temporarily unavailable.",
+            "warning"
+        );
 
-
-    const marks =
-        data.marks;
-
-
-    const maxMarks =
-        document.getElementById(
-            "marks"
-        ).value;
-
-
-    result.innerHTML = `
-
-        <div class="result-header">
-
-            <div>
-
-                <span class="eyebrow">
-                    EVALUATION COMPLETE
-                </span>
-
-                <h2>
-                    AI Evaluation Result
-                </h2>
-
-            </div>
-
-            <div class="success-badge">
-                ✓ Completed
-            </div>
-
-        </div>
-
-
-        <div class="score-overview">
-
-            <div class="big-score">
-
-                <strong>
-                    ${marks}
-                </strong>
-
-                <span>
-                    / ${maxMarks}
-                </span>
-
-                <small>
-                    Awarded Marks
-                </small>
-
-            </div>
-
-
-            <div class="overall-score">
-
-                <span>
-                    Overall AI Score
-                </span>
-
-                <strong>
-                    ${scores.overall_score}%
-                </strong>
-
-                <div class="progress large">
-                    <div
-                        style="
-                        width:${scores.overall_score}%
-                        "
-                    ></div>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="score-grid">
-
-            ${scoreCard(
-                "Semantic Understanding",
-                scores.semantic_score,
-                "✦"
-            )}
-
-            ${scoreCard(
-                "Keyword Coverage",
-                scores.keyword_score,
-                "⌕"
-            )}
-
-            ${scoreCard(
-                "Concept Coverage",
-                scores.concept_score,
-                "◈"
-            )}
-
-        </div>
-
-
-        <div class="feedback-box">
-
-            <div class="feedback-icon">
-                ✓
-            </div>
-
-            <div>
-
-                <span>
-                    AI FEEDBACK
-                </span>
-
-                <p>
-                    ${formatFeedback(
-                        data.feedback
-                    )}
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="result-actions">
-
-            <button
-                class="approve-btn"
-                onclick="showToast('Evaluation accepted','success')"
-            >
-                ✓ Accept Evaluation
-            </button>
-
-            <button
-                class="review-btn"
-                onclick="showToast('Sent for teacher review','info')"
-            >
-                ↻ Send for Review
-            </button>
-
-        </div>
-
-    `;
-}
-
-
-function scoreCard(
-    title,
-    score,
-    icon
-) {
-
-    return `
-
-        <div class="score-card">
-
-            <div class="score-card-top">
-
-                <div class="score-mini-icon">
-                    ${icon}
-                </div>
-
-                <span>
-                    ${title}
-                </span>
-
-            </div>
-
-            <strong>
-                ${score}%
-            </strong>
-
-            <div class="progress">
-
-                <div
-                    style="width:${score}%"
-                ></div>
-
-            </div>
-
-        </div>
-
-    `;
-}
-
-
-function formatFeedback(
-    feedback
-) {
-
-    if (!feedback) {
-        return "No feedback available.";
     }
 
-    return feedback
-        .replace(/\n/g, "<br>");
 }
 
 
-function showToast(
-    message,
-    type = "info"
-) {
+/* ================================================================
+   UPDATE DASHBOARD STATISTICS
+================================================================ */
 
-    const toast =
-        document.createElement("div");
+function updateDashboardStats(stats) {
 
-    toast.className =
-        `toast ${type}`;
-
-    toast.innerHTML =
-        message;
+    stats = stats || {};
 
 
-    document.body.appendChild(
-        toast
+    const students =
+        safeNumber(
+            stats.students
+        );
+
+
+    const exams =
+        safeNumber(
+            stats.exams
+        );
+
+
+    const questions =
+        safeNumber(
+            stats.questions
+        );
+
+
+    const submissions =
+        safeNumber(
+            stats.submissions
+        );
+
+
+    const evaluations =
+        safeNumber(
+            stats.evaluations
+        );
+
+
+    const averageMarks =
+        safeNumber(
+            stats.average_marks
+        );
+
+
+    const anomalies =
+        safeNumber(
+            stats.anomalies
+        );
+
+
+    animateNumber(
+        getElement("studentsCount"),
+        students
     );
 
 
-    setTimeout(() => {
-
-        toast.classList.add(
-            "show"
-        );
-
-    }, 10);
+    animateNumber(
+        getElement("examsCount"),
+        exams
+    );
 
 
-    setTimeout(() => {
+    animateNumber(
+        getElement("questionsCount"),
+        questions
+    );
 
-        toast.classList.remove(
-            "show"
-        );
 
-        setTimeout(() => {
+    animateNumber(
+        getElement("submissionsCount"),
+        submissions
+    );
 
-            toast.remove();
 
-        }, 300);
+    animateNumber(
+        getElement("evaluationsCount"),
+        evaluations
+    );
 
-    }, 3000);
+
+    animateNumber(
+        getElement("anomaliesCount"),
+        anomalies
+    );
+
+
+    animateNumber(
+        getElement("averageMarks"),
+        averageMarks,
+        2
+    );
+
 }
+
+
+/* ================================================================
+   LOAD AI STATUS
+================================================================ */
+
+async function loadAIStatus() {
+
+    try {
+
+        const response =
+            await fetch(
+                AI_STATUS_API,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept":
+                            "application/json"
+                    },
+                    cache: "no-store"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error ||
+                `AI API returned HTTP ${response.status}`
+            );
+
+        }
+
+
+        if (!data.success) {
+
+            throw new Error(
+                data.error ||
+                "AI status unavailable."
+            );
+
+        }
+
+
+        updateAIStatus(data);
+
+
+    } catch (error) {
+
+        console.error(
+            "AI status error:",
+            error
+        );
+
+        setAIUnavailable();
+
+    }
+
+}
+
+
+/* ================================================================
+   UPDATE AI STATUS
+================================================================ */
+
+function updateAIStatus(ai) {
+
+    ai = ai || {};
+
+
+    const modules =
+        ai.modules || {};
+
+
+    const available =
+        safeNumber(
+            ai.available_modules
+        );
+
+
+    const total =
+        safeNumber(
+            ai.total_modules
+        );
+
+
+    let coverage =
+        safeNumber(
+            ai.coverage
+        );
+
+
+    coverage =
+        Math.max(
+            0,
+            Math.min(
+                100,
+                coverage
+            )
+        );
+
+
+    const status =
+        safeText(
+            ai.status,
+            "unknown"
+        ).toLowerCase();
+
+
+    const ready =
+        status === "ready";
+
+
+    /* ------------------------------------------------------------
+       SIDEBAR
+    ------------------------------------------------------------ */
+
+    const statusText =
+        getElement(
+            "aiStatusText"
+        );
+
+
+    if (statusText) {
+
+        statusText.textContent =
+            ready
+                ? "Online"
+                : "Degraded";
+
+    }
+
+
+    /* ------------------------------------------------------------
+       COVERAGE
+    ------------------------------------------------------------ */
+
+    const coverageElement =
+        getElement(
+            "aiCoverage"
+        );
+
+
+    if (coverageElement) {
+
+        coverageElement.textContent =
+            `${coverage}%`;
+
+    }
+
+
+    const engineLabel =
+        getElement(
+            "aiEngineLabel"
+        );
+
+
+    if (engineLabel) {
+
+        engineLabel.textContent =
+            `${available}/${total} AI modules available`;
+
+    }
+
+
+    /* ------------------------------------------------------------
+       AI BADGE
+    ------------------------------------------------------------ */
+
+    const badge =
+        getElement(
+            "aiBadgeText"
+        );
+
+
+    if (badge) {
+
+        badge.textContent =
+            ready
+                ? "AI Engine Ready"
+                : "AI Engine Degraded";
+
+    }
+
+
+    const description =
+        getElement(
+            "aiEngineDescription"
+        );
+
+
+    if (description) {
+
+        description.textContent =
+            ready
+                ? `${available} of ${total} intelligence modules are operational.`
+                : "One or more AI modules require attention.";
+
+    }
+
+
+    /* ------------------------------------------------------------
+       AI RING
+    ------------------------------------------------------------ */
+
+    const ring =
+        getElement(
+            "aiRing"
+        );
+
+
+    if (ring) {
+
+        ring.style.setProperty(
+            "--coverage",
+            `${coverage}%`
+        );
+
+    }
+
+
+    const ringValue =
+        getElement(
+            "aiRingValue"
+        );
+
+
+    if (ringValue) {
+
+        ringValue.textContent =
+            `${coverage}%`;
+
+    }
+
+
+    /* ------------------------------------------------------------
+       MODULES
+    ------------------------------------------------------------ */
+
+    updateModuleStatus(
+        "moduleAnswerEvaluator",
+        modules.answer_evaluator
+    );
+
+
+    updateModuleStatus(
+        "moduleSimilarity",
+        modules.similarity
+    );
+
+
+    updateModuleStatus(
+        "moduleMarks",
+        modules.marks_engine
+    );
+
+
+    updateModuleStatus(
+        "moduleOCR",
+        modules.ocr
+    );
+
+}
+
+
+/* ================================================================
+   MODULE STATUS
+================================================================ */
+
+function updateModuleStatus(
+    elementId,
+    available
+) {
+
+    const element =
+        getElement(elementId);
+
+
+    if (!element) {
+        return;
+    }
+
+
+    element.classList.remove(
+        "module-ready",
+        "module-offline"
+    );
+
+
+    if (available === true) {
+
+        element.textContent =
+            "READY";
+
+        element.classList.add(
+            "module-ready"
+        );
+
+    } else {
+
+        element.textContent =
+            "OFFLINE";
+
+        element.classList.add(
+            "module-offline"
+        );
+
+    }
+
+}
+
+
+/* ================================================================
+   AI UNAVAILABLE
+================================================================ */
+
+function setAIUnavailable() {
+
+    const statusText =
+        getElement(
+            "aiStatusText"
+        );
+
+
+    if (statusText) {
+        statusText.textContent =
+            "Unavailable";
+    }
+
+
+    const coverage =
+        getElement(
+            "aiCoverage"
+        );
+
+
+    if (coverage) {
+        coverage.textContent =
+            "N/A";
+    }
+
+
+    const label =
+        getElement(
+            "aiEngineLabel"
+        );
+
+
+    if (label) {
+        label.textContent =
+            "AI status unavailable";
+    }
+
+
+    const badge =
+        getElement(
+            "aiBadgeText"
+        );
+
+
+    if (badge) {
+        badge.textContent =
+            "AI Check Failed";
+    }
+
+
+    const description =
+        getElement(
+            "aiEngineDescription"
+        );
+
+
+    if (description) {
+        description.textContent =
+            "The AI status service could not be reached.";
+    }
+
+
+    const ring =
+        getElement(
+            "aiRing"
+        );
+
+
+    if (ring) {
+
+        ring.style.setProperty(
+            "--coverage",
+            "0%"
+        );
+
+    }
+
+
+    const ringValue =
+        getElement(
+            "aiRingValue"
+        );
+
+
+    if (ringValue) {
+        ringValue.textContent =
+            "N/A";
+    }
+
+
+    [
+        "moduleAnswerEvaluator",
+        "moduleSimilarity",
+        "moduleMarks",
+        "moduleOCR"
+    ].forEach(
+        function(id) {
+
+            const element =
+                getElement(id);
+
+            if (!element) {
+                return;
+            }
+
+            element.textContent =
+                "N/A";
+
+            element.classList.remove(
+                "module-ready"
+            );
+
+            element.classList.add(
+                "module-offline"
+            );
+
+        }
+    );
+
+}
+
+
+/* ================================================================
+   LOAD SYSTEM HEALTH
+================================================================ */
+
+async function loadSystemHealth() {
+
+    try {
+
+        const response =
+            await fetch(
+                SYSTEM_HEALTH_API,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept":
+                            "application/json"
+                    },
+                    cache: "no-store"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "System health request failed."
+            );
+
+        }
+
+
+        const badge =
+            getElement(
+                "systemHealthBadge"
+            );
+
+
+        if (!badge) {
+            return;
+        }
+
+
+        const status =
+            safeText(
+                data.status,
+                "unknown"
+            ).toLowerCase();
+
+
+        if (
+            status === "healthy" ||
+            status === "ok" ||
+            status === "ready"
+        ) {
+
+            badge.textContent =
+                "System Healthy";
+
+        } else {
+
+            badge.textContent =
+                "System Degraded";
+
+        }
+
+
+    } catch (error) {
+
+        console.error(
+            "System health error:",
+            error
+        );
+
+
+        const badge =
+            getElement(
+                "systemHealthBadge"
+            );
+
+
+        if (badge) {
+
+            badge.textContent =
+                "Health Check Failed";
+
+        }
+
+    }
+
+}
+
+
+/* ================================================================
+   UPDATE AI STATUS DOT
+================================================================ */
+
+function updateStatusDot() {
+
+    const dot =
+        document.querySelector(
+            ".ai-status .status-dot"
+        );
+
+
+    if (!dot) {
+        return;
+    }
+
+
+    const text =
+        getElement(
+            "aiStatusText"
+        );
+
+
+    if (!text) {
+        return;
+    }
+
+
+    const value =
+        text.textContent
+            .toLowerCase();
+
+
+    if (value === "online") {
+
+        dot.style.background =
+            "#16a34a";
+
+        dot.style.boxShadow =
+            "0 0 0 5px rgba(22,163,74,.12)";
+
+    } else {
+
+        dot.style.background =
+            "#f59e0b";
+
+        dot.style.boxShadow =
+            "0 0 0 5px rgba(245,158,11,.12)";
+
+    }
+
+}
+
+
+/* ================================================================
+   REFRESH DASHBOARD
+================================================================ */
+
+async function refreshDashboard() {
+
+    await Promise.allSettled([
+        loadDashboardStats(),
+        loadAIStatus(),
+        loadSystemHealth()
+    ]);
+
+    updateStatusDot();
+
+}
+
+
+/* ================================================================
+   INITIALIZATION
+================================================================ */
+
+async function initializeDashboard() {
+
+    console.log(
+        "Initializing ExamAI OSM Dashboard..."
+    );
+
+
+    await refreshDashboard();
+
+
+    console.log(
+        "ExamAI OSM Dashboard initialized."
+    );
+
+}
+
+
+/* ================================================================
+   AUTO REFRESH
+================================================================ */
+
+function startDashboardRefresh() {
+
+    setInterval(
+        function() {
+
+            refreshDashboard();
+
+        },
+        REFRESH_INTERVAL
+    );
+
+}
+
+
+/* ================================================================
+   DOM READY
+================================================================ */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        initializeDashboard();
+
+        startDashboardRefresh();
+
+    }
+);
